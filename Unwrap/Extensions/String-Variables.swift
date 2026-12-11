@@ -33,9 +33,6 @@ extension String {
         replaced = replaced.replacing("\n{\n", with: " {\n")
         replaced = replaced.replacing("\n}\nelse {\n", with: "\n} else {\n")
 
-        // Homogenize statements with the optionalreturn keyword
-        replaced = replaced.solveOptionalReturnStatements()
-
         // Always place a line break immediately after an opening brace
         replaced = replaced.replacingOccurrences(of: "\\{(.)", with: "{\n$1", options: .regularExpression)
 
@@ -51,6 +48,10 @@ extension String {
         // Replace semi-colons with line breaks in the unlikely event folks try to put multiple statements on a single line.
         replaced = replaced.replacing(";", with: "\n")
 
+        // Replace ellipsis character '…' with three periods '...'. iOS has started autocorrecting to ellipsis causing marking correct answers as incorrect.
+        // This must happen before the range handling below, so that (1…100) is homogenized like (1...100).
+        replaced = replaced.replacing("…", with: "...")
+
         // Add spacing around range operators to avoid false positives that a full stop before a variable is a property access
         replaced = replaced.replacing("...", with: " ... ")
         replaced = replaced.replacing("..<", with: " ..< ")
@@ -61,9 +62,6 @@ extension String {
         replaced = replaced.replacingOccurrences(of: #"\((\d+ \.\.\< \d+)\)"#, with: "$1", options: .regularExpression)
         replaced = replaced.replacingOccurrences(of: #"\((\d+ \.\.\. \d+)\)"#, with: "$1", options: .regularExpression)
 
-        // Replace ellipsis character '…' with three periods '...'. iOS has started autocorrecting to ellipsis causing marking correct answers as incorrect
-        replaced = replaced.replacing("…", with: " ... ")
-
         // Replace smart quotes with their straight equivalents, for the same reason: iOS can
         // substitute these as you type, which would otherwise mark correct answers
         // as incorrect whenever the answer contains a string literal.
@@ -73,8 +71,8 @@ extension String {
             .replacing("\u{2018}", with: "'")
             .replacing("\u{2019}", with: "'")
 
-        // Anonymize variable names.
-        replaced = replaced.anonymizingComponent("(?:let|var) ([A-Za-z_][A-Za-z0-9_]*)( =|:)", replacementWrapper: "&")
+        // Anonymize variable names, whether or not there are spaces before = or :.
+        replaced = replaced.anonymizingComponent("(?:let|var) ([A-Za-z_][A-Za-z0-9_]*) *(?:=|:)", replacementWrapper: "&")
 
         // Anonymize loop variable names.
         replaced = replaced.anonymizingComponent("for ([A-Za-z_][A-Za-z0-9_]*) in", replacementWrapper: "@")
@@ -83,7 +81,7 @@ extension String {
         replaced = replaced.anonymizingComponent("func +[A-Za-z_][A-Za-z0-9_]* *\\((?:([A-Za-z_]*[A-Za-z0-9_]* *[A-Za-z_][A-Za-z0-9_]*) *: *[A-Za-z_][A-Za-z0-9_]*,? *)*", replacementWrapper: "%")
 
         // Anonymize a closure parameter if one was provided. (This only handles single parameters, but that's enough here.)
-        replaced = replaced.anonymizingComponent("\\{\n+([A-Za-z_][A-Za-z0-9_]*) in", replacementWrapper: "§")
+        replaced = replaced.anonymizingComponent("\\{\n+([A-Za-z_][A-Za-z0-9_]*) in\\b", replacementWrapper: "§")
 
         // Anonymize function names.
         replaced = replaced.anonymizingComponent("func +([A-Za-z_][A-Za-z0-9_]*)", replacementWrapper: "#")
@@ -106,24 +104,11 @@ extension String {
         replaced = replaced.replacing("Dictionary<String, Double>", with: "[String: Double]")
 
         // If folks use explicit type annotation for a collection backed up by an empty initializer, prefer removing the annotation.
-        replaced = replaced.replacingOccurrences(of: #":\[([A-Za-z]+)\] *= *\[\]"#, with: " = [$1]()", options: .regularExpression)
+        replaced = replaced.replacingOccurrences(of: #"(let|var) (&[0-9]+&) *: *\[([A-Za-z]+)\] *= *\[\]"#, with: "$1 $2 = [$3]()", options: .regularExpression)
 
         // Now do one last pass to remove any excess space from each line; we don't care how they indent.
         let lines = replaced.lines.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
         replaced = lines.joined(separator: "\n")
-
-        return replaced
-    }
-
-    /// A replacement of the optionalreturn keyword with a space. This gives us some extra flexibility to answers without needing to add extra ones.
-    func solveOptionalReturnStatements() -> String {
-        var replaced = self.trimmingCharacters(in: .whitespacesAndNewlines)
-
-        if replaced.isEmpty {
-            return replaced
-        }
-
-        replaced = replaced.replacingOccurrences(of: "\\ *optionalreturn *", with: " ", options: .regularExpression)
 
         return replaced
     }

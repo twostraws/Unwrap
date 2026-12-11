@@ -61,48 +61,21 @@ struct ExtensionTests {
                 input: "var array:[Int]=[]",
                 expectedOutput: "var &1& = [Int]()"
             ),
+            StringTransformationExpectation(
+                input: "var words : [String] = []",
+                expectedOutput: "var &1& = [String]()"
+            ),
+            StringTransformationExpectation(input: "var count=0", expectedOutput: "var &1&=0"),
             StringTransformationExpectation(input: "func a", expectedOutput: "func #1#"),
-            StringTransformationExpectation(input: "…", expectedOutput: "...")
-        ]
-
-        static let optionalReturnExpectations = [
-            StringTransformationExpectation(input: "    optionalreturn   ", expectedOutput: " "),
-            StringTransformationExpectation(input: "optionalreturn   ", expectedOutput: " "),
-            StringTransformationExpectation(input: "    optionalreturn", expectedOutput: " "),
-            StringTransformationExpectation(input: "optionalreturn", expectedOutput: " "),
-            StringTransformationExpectation(input: " optionalreturn", expectedOutput: " "),
-            StringTransformationExpectation(input: "optionalreturn ", expectedOutput: " "),
-            StringTransformationExpectation(input: " optionalreturn ", expectedOutput: " "),
-            StringTransformationExpectation(input: "\n    optionalreturn   ", expectedOutput: " "),
-            StringTransformationExpectation(input: "\noptionalreturn   ", expectedOutput: " "),
-            StringTransformationExpectation(input: "\n    optionalreturn", expectedOutput: " "),
-            StringTransformationExpectation(input: "\noptionalreturn", expectedOutput: " "),
-            StringTransformationExpectation(input: "\n optionalreturn", expectedOutput: " "),
-            StringTransformationExpectation(input: "\noptionalreturn ", expectedOutput: " "),
-            StringTransformationExpectation(input: "\n optionalreturn ", expectedOutput: " "),
+            StringTransformationExpectation(input: "…", expectedOutput: "..."),
             StringTransformationExpectation(
-                input:
-                    "func myFunction(input1:String,input2:String) -> Bool{\n optionalreturn input1.lowercased() == input2.lowercased()\n}",
-                expectedOutput:
-                    "func myFunction(input1:String,input2:String) -> Bool{\n input1.lowercased() == input2.lowercased()\n}"
+                input: "for i in (1…100) {",
+                expectedOutput: "for @1@ in 1 ... 100 {"
             ),
+            // The evaluator turns optionalreturn into an optional return, so it must survive anonymizing.
             StringTransformationExpectation(
-                input:
-                    "func myFunction(input1:String,input2:String) -> Bool{\noptionalreturn input1.lowercased() == input2.lowercased()\n}",
-                expectedOutput:
-                    "func myFunction(input1:String,input2:String) -> Bool{\n input1.lowercased() == input2.lowercased()\n}"
-            ),
-            StringTransformationExpectation(
-                input:
-                    "func myFunction(input1:String,input2:String) -> Bool{optionalreturn input1.lowercased() == input2.lowercased()}",
-                expectedOutput:
-                    "func myFunction(input1:String,input2:String) -> Bool{ input1.lowercased() == input2.lowercased()}"
-            ),
-            StringTransformationExpectation(
-                input:
-                    "func myFunction(input1:String,input2:String) -> Bool{ optionalreturn input1.lowercased() == input2.lowercased() }",
-                expectedOutput:
-                    "func myFunction(input1:String,input2:String) -> Bool{ input1.lowercased() == input2.lowercased() }"
+                input: "words.map {optionalreturn $0.uppercased()}",
+                expectedOutput: "words.map {\noptionalreturn $0.uppercased()\n}"
             )
         ]
 
@@ -198,16 +171,6 @@ struct ExtensionTests {
     @Test("Anonymizing and homogenizing code", arguments: Fixtures.anonymizationExpectations)
     func codeAnonymization(expectation: StringTransformationExpectation) {
         #expect(expectation.input.toAnonymizedVariables() == expectation.expectedOutput)
-    }
-
-    @Test("Solving optional-return statements", arguments: Fixtures.optionalReturnExpectations)
-    func optionalReturnStatements(expectation: StringTransformationExpectation) {
-        #expect(expectation.input.solveOptionalReturnStatements() == expectation.expectedOutput)
-    }
-
-    @Test("A misspelled optional-return token is not transformed as the keyword")
-    func misspelledOptionalReturn() {
-        #expect(" optinalreturn ".solveOptionalReturnStatements() != " ")
     }
 
     @Test("Homogenizing guard statements", arguments: Fixtures.guardStatementExpectations)

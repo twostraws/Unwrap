@@ -47,14 +47,15 @@ struct FreeCodingEvaluator {
         }
 
         var expression = input
-        let escapedCharacters = ["(", ")", "[", "]", "{", "}", "+", "-", "*", ">", "^", "$", "."]
+        let escapedCharacters = ["(", ")", "[", "]", "{", "}", "+", "-", "*", ">", "^", "$", ".", "?"]
 
         for character in escapedCharacters {
             expression = expression.replacing(character, with: "\\\(character)")
         }
 
+        // Type annotations are optional, including optional types such as String?.
         expression = expression.replacingOccurrences(
-            of: #"(letvar|let|var) (&[1-9]+&)(:[\[\]A-Za-z0-9\\]+)"#,
+            of: #"(letvar|let|var) (&[1-9]+&)(:[\[\]A-Za-z0-9\\?]+)"#,
             with: "$1 $2(?:$3)?",
             options: .regularExpression
         )
@@ -72,6 +73,9 @@ struct FreeCodingEvaluator {
         }
 
         expression = expression.replacing("?\\s*:\\s*", with: "?:")
+
+        // Accepted answers write optionalreturn where learners can either write return or leave it out.
+        expression = expression.replacing("optionalreturn ", with: #"(?:return\s+)?"#)
         expression = expression.replacing(" ", with: " *")
         return try NSRegularExpression(pattern: expression, options: .caseInsensitive)
     }

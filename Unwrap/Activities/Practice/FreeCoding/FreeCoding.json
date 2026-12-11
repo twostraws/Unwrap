@@ -27,7 +27,8 @@
             "func myFunction(input1:String,input2:String) -> Bool{\nguard input1.lowercased() != input2.lowercased() else { return true }\nreturn false\n}",
             "func myFunction(input1:String,input2:String) -> Bool{\nif input1.uppercased() != input2.uppercased(){\nreturn false\n}else{\nreturn true\n}\n}",
             "func myFunction(input1:String,input2:String) -> Bool{\nif input1.uppercased() != input2.uppercased(){\nreturn false\n}\nreturn true\n}",
-            "func myFunction(input1:String,input2:String) -> Bool{\nguard input1.uppercased() != input2.uppercased() else { return true }\nreturn false\n}"
+            "func myFunction(input1:String,input2:String) -> Bool{\nguard input1.uppercased() != input2.uppercased() else { return true }\nreturn false\n}",
+            "func myFunction(input1:String,input2:String) -> Bool{\noptionalreturn input1.caseInsensitiveCompare(input2) == .orderedSame\n}"
         ]
     },
     {
@@ -46,7 +47,9 @@
             "func myFunction(input1:String,input2:String) -> String{\nletvar array:[String] = [input1, input2]\nletvar result:String = array.joined()\nreturn result\n}",
             "func myFunction(input1:String,input2:String) -> String{\nletvar array:[String]\narray = [input1, input2]\nletvar result:String = array.joined()\nreturn result\n}",
             "func myFunction(input1:String,input2:String) -> String{\nletvar array:[String] = [input1, input2]\nletvar result:String\nresult = array.joined()\nreturn result\n}",
-            "func myFunction(input1:String,input2:String) -> String{\nletvar array:[String]\narray = [input1, input2]\nletvar result:String\nresult = array.joined()\nreturn result\n}"
+            "func myFunction(input1:String,input2:String) -> String{\nletvar array:[String]\narray = [input1, input2]\nletvar result:String\nresult = array.joined()\nreturn result\n}",
+            "func myFunction(input1:String,input2:String) -> String{\noptionalreturn [input1, input2].joined()\n}",
+            "func myFunction(input1:String,input2:String) -> String{\nletvar result:String = [input1, input2].joined()\nreturn result\n}"
         ]
     },
     {
@@ -127,7 +130,9 @@
             "var count = 0\nfor index in 0...(numbers.count - 1) {\nif numbers[index] != 5 {\ncontinue\n}else{\ncount += 1\n}\n}\nprint(count)",
             "print(numbers.filter{num in optionalreturn num == 5}.count)",
             "print(numbers.filter{optionalreturn $0 == 5}.count)",
-            "var count = 0\nfor n in numbers where n == 5 {\ncount += 1\n}\nprint(count)"
+            "var count = 0\nfor n in numbers where n == 5 {\ncount += 1\n}\nprint(count)",
+            "letvar total:Int = numbers.reduce(0){optionalreturn $0 + ($1 == 5 ? 1 : 0)}\nprint(total)",
+            "print(numbers.reduce(0){optionalreturn $0 + ($1 == 5 ? 1 : 0)})"
         ]
     },
     {
@@ -290,7 +295,12 @@
             "letvar even6:[Int] = (1...100).filter { optionalreturn $0 % 2 == 0 }",
             "letvar even7:[Int] = (1...100).filter { num in optionalreturn num % 2 == 0 }",
             "letvar even8:[Int] = (1..<101).filter { optionalreturn $0 % 2 == 0 }",
-            "letvar even9:[Int] = (1..<101).filter { num in optionalreturn num % 2 == 0 }"
+            "letvar even9:[Int] = (1..<101).filter { num in optionalreturn num % 2 == 0 }",
+            "letvar even10:[Int] = Array(stride(from: 2, through: 100, by: 2))",
+            "letvar even11:[Int] = Array(1...100).filter { optionalreturn $0 % 2 == 0 }",
+            "letvar even11:[Int] = Array(1...100).filter { num in optionalreturn num % 2 == 0 }",
+            "letvar even11:[Int] = Array(1..<101).filter { optionalreturn $0 % 2 == 0 }",
+            "letvar even11:[Int] = Array(1..<101).filter { num in optionalreturn num % 2 == 0 }"
         ]
     }
 ]
