@@ -3,7 +3,9 @@
 //  UnwrapTests
 //
 
+import Foundation
 import Testing
+@testable import Unwrap
 
 // Swift Testing evaluates parameterized arguments outside the main actor
 // while registering tests, so these fixture values must be nonisolated.
@@ -360,4 +362,24 @@ nonisolated extension FreeCodingAnswerFixtures {
         "func greet(name: String) -> String {\n    \"Hello, \\(name)\"\n}",
         "   \n\t  "
     ]
+}
+
+@MainActor
+extension FreeCodingAnswerFixtures {
+    static func shippedQuestions() throws -> [FreeCodingContent] {
+        try Bundle.main.decode([FreeCodingContent].self, from: "FreeCoding.json")
+    }
+}
+
+@MainActor
+extension FreeCodingAnswerFixtures.LearnerAnswer {
+    /// Types this answer beneath the question's starting code, as a learner does in Practice, then submits it.
+    func submit() throws -> PracticeAnswerResult? {
+        let matches = try FreeCodingAnswerFixtures.shippedQuestions().filter { $0.question.contains(question) }
+        try #require(matches.count == 1, "Expected exactly one Free Coding question containing “\(question)”.")
+
+        var state = FreeCodingQuestionState(content: matches[0])
+        state.updateEditor(FreeCodingEditorState(source: state.editor.source + code, colorScheme: .light))
+        return state.check()
+    }
 }

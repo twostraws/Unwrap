@@ -15,17 +15,17 @@ struct FreeCodingAnswerTests {
 
     @Test("Correct answers written in different styles are accepted", arguments: FreeCodingAnswerFixtures.accepted)
     func acceptedAnswer(answer: LearnerAnswer) throws {
-        #expect(try check(answer) == .correct, "This answer should be correct:\n\(answer.code)")
+        #expect(try answer.submit() == .correct, "This answer should be correct:\n\(answer.code)")
     }
 
     @Test("Answers that don't solve the problem are rejected", arguments: FreeCodingAnswerFixtures.rejected)
     func rejectedAnswer(answer: LearnerAnswer) throws {
-        #expect(try check(answer) == .retryableIncorrect, "This answer should be wrong:\n\(answer.code)")
+        #expect(try answer.submit() == .retryableIncorrect, "This answer should be wrong:\n\(answer.code)")
     }
 
     @Test("Writing return explicitly is accepted", arguments: FreeCodingAnswerFixtures.explicitReturn)
     func explicitReturn(answer: LearnerAnswer) throws {
-        #expect(try check(answer) == .correct, "This answer should be correct:\n\(answer.code)")
+        #expect(try answer.submit() == .correct, "This answer should be correct:\n\(answer.code)")
     }
 
     @Test("An optionalreturn marker accepts code with or without return")
@@ -73,20 +73,20 @@ struct FreeCodingAnswerTests {
 
     @Test("Swift formatting the evaluator normalizes is accepted", arguments: FreeCodingAnswerFixtures.normalizedFormatting)
     func normalizedFormatting(answer: LearnerAnswer) throws {
-        #expect(try check(answer) == .correct, "This answer should be correct:\n\(answer.code)")
+        #expect(try answer.submit() == .correct, "This answer should be correct:\n\(answer.code)")
     }
 
     @Test("No shipped question accepts unrelated code", arguments: FreeCodingAnswerFixtures.unrelatedCode)
     func unrelatedCodeIsRejected(code: String) throws {
-        for question in try shippedQuestions() {
+        for question in try FreeCodingAnswerFixtures.shippedQuestions() {
             let answer = LearnerAnswer(question: question.question, summary: "Unrelated code", code: code)
-            #expect(try check(answer) == .retryableIncorrect, "“\(question.question)” accepted unrelated code.")
+            #expect(try answer.submit() == .retryableIncorrect, "“\(question.question)” accepted unrelated code.")
         }
     }
 
     @Test("No shipped question accepts another question's answer")
     func questionsDoNotOverlap() throws {
-        let questions = try shippedQuestions()
+        let questions = try FreeCodingAnswerFixtures.shippedQuestions()
         let evaluator = FreeCodingEvaluator()
 
         for question in questions {
@@ -114,26 +114,12 @@ struct FreeCodingAnswerTests {
     func shippedPatternsCompile() throws {
         let evaluator = FreeCodingEvaluator()
 
-        for question in try shippedQuestions() {
+        for question in try FreeCodingAnswerFixtures.shippedQuestions() {
             for acceptedAnswer in question.answers {
                 #expect(throws: Never.self, "This pattern is invalid: \(acceptedAnswer)") {
                     try evaluator.expression(from: acceptedAnswer.toAnonymizedVariables())
                 }
             }
         }
-    }
-
-    private func shippedQuestions() throws -> [FreeCodingContent] {
-        try Bundle.main.decode([FreeCodingContent].self, from: "FreeCoding.json")
-    }
-
-    /// Types the answer beneath the question's starting code, as a learner does in Practice, then submits it.
-    private func check(_ answer: LearnerAnswer) throws -> PracticeAnswerResult? {
-        let matches = try shippedQuestions().filter { $0.question.contains(answer.question) }
-        try #require(matches.count == 1, "Expected exactly one Free Coding question containing “\(answer.question)”.")
-
-        var state = FreeCodingQuestionState(content: matches[0])
-        state.updateEditor(FreeCodingEditorState(source: state.editor.source + answer.code, colorScheme: .light))
-        return state.check()
     }
 }

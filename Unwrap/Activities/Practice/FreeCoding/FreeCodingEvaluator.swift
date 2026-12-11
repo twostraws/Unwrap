@@ -12,7 +12,7 @@ struct FreeCodingEvaluator {
     }
 
     func evaluate(answer: String, startingCode: String, acceptedAnswers: [String]) -> Evaluation {
-        let cleanedAnswer = answer.replacing(startingCode, with: "")
+        let cleanedAnswer = removingComments(from: answer.replacing(startingCode, with: ""))
         let anonymizedAnswer = cleanedAnswer
             .toAnonymizedVariables()
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -39,6 +39,28 @@ struct FreeCodingEvaluator {
         }
 
         return Evaluation(isCorrect: false, matches: [])
+    }
+
+    /// Removes comments from the learner's code, so they neither break a correct answer nor make
+    /// commented-out code count. Each comment becomes a space, just as Swift treats it, and the
+    /// Swift tokenizer leaves anything that only looks like a comment inside a string alone.
+    func removingComments(from code: String) -> String {
+        let comments = SwiftSyntaxGrammar()
+            .tokens(in: code)
+            .filter { $0.kind == .comment || $0.kind == .documentationComment }
+            .sorted { $0.range.lowerBound < $1.range.lowerBound }
+
+        var result = ""
+        var position = code.startIndex
+
+        for comment in comments where comment.range.lowerBound >= position {
+            result += code[position..<comment.range.lowerBound]
+            result += " "
+            position = comment.range.upperBound
+        }
+
+        result += code[position...]
+        return result
     }
 
     func expression(from input: String) throws -> NSRegularExpression {
