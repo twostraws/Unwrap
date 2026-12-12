@@ -9,6 +9,14 @@
 import Foundation
 
 extension String {
+    // The keyboard can substitute curly quotes and apostrophes as the learner types.
+    func normalizingSmartQuotes() -> String {
+        replacing("\u{201C}", with: "\"")
+            .replacing("\u{201D}", with: "\"")
+            .replacing("\u{2018}", with: "'")
+            .replacing("\u{2019}", with: "'")
+    }
+
     /// An epic series of replacements to make some piece of code homogenized and anonymized so that variable names, function names, whitespace, etc, don't matter.
     func toAnonymizedVariables() -> String {
         var replaced = self.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -62,14 +70,9 @@ extension String {
         replaced = replaced.replacingOccurrences(of: #"\((\d+ \.\.\< \d+)\)"#, with: "$1", options: .regularExpression)
         replaced = replaced.replacingOccurrences(of: #"\((\d+ \.\.\. \d+)\)"#, with: "$1", options: .regularExpression)
 
-        // Replace smart quotes with their straight equivalents, for the same reason: iOS can
-        // substitute these as you type, which would otherwise mark correct answers
-        // as incorrect whenever the answer contains a string literal.
-        replaced = replaced
-            .replacing("\u{201C}", with: "\"")
-            .replacing("\u{201D}", with: "\"")
-            .replacing("\u{2018}", with: "'")
-            .replacing("\u{2019}", with: "'")
+        // Removing a block comment can leave several spaces between tokens.
+        // Normalize these before looking for declarations and parameters.
+        replaced = replaced.replacing(#/[ \t]+/#, with: " ")
 
         // Anonymize variable names, whether or not there are spaces before = or :.
         replaced = replaced.anonymizingComponent("(?:let|var) ([A-Za-z_][A-Za-z0-9_]*) *(?:=|:)", replacementWrapper: "&")
@@ -85,11 +88,6 @@ extension String {
 
         // Anonymize function names.
         replaced = replaced.anonymizingComponent("func +([A-Za-z_][A-Za-z0-9_]*)", replacementWrapper: "#")
-
-        // Remove any extra spaces.
-        for _ in 1...3 {
-            replaced = replaced.replacing("  ", with: " ")
-        }
 
         // Remove any completely blank lines.
         replaced = replaced.lines.filter { !$0.isEmpty }.joined(separator: "\n")
@@ -223,9 +221,13 @@ extension String {
                     componentName = componentName.split(separator: " ").last.map(String.init) ?? componentName
                 }
 
-                // We don't want to just do a simple string replace, because they might call their thing "a" and that would be replaced everywhere.
-                // So, ensure whatever is before or after their name isn't more letters/numbers, and it isn't preceded by a full stop.
-                replaced = replaced.replacingOccurrences(of: "([^A-Za-z0-9.])\(componentName)([^A-Za-z0-9]|$)", with: "$1\(replacementWrapper)\(componentNumber)\(replacementWrapper)$2", options: .regularExpression)
+                // Leave shared delimiters in place so both references in n*n match.
+                // A member following a dot belongs to the receiver, not this declaration.
+                replaced = replaced.replacingOccurrences(
+                    of: "(?<![A-Za-z0-9_.])\(componentName)(?![A-Za-z0-9_])",
+                    with: "\(replacementWrapper)\(componentNumber)\(replacementWrapper)",
+                    options: .regularExpression
+                )
                 componentNumber += 1
             } else {
                 break

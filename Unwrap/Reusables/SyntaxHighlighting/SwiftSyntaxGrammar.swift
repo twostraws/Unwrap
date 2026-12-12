@@ -926,8 +926,13 @@ nonisolated struct SwiftSyntaxGrammar: SyntaxGrammar { // swiftlint:disable:this
         startingAt start: String.Index,
         limit: String.Index
     ) -> String.Index {
-        var cursor = start
+        // The scanner has already ruled out a comment at the start. A later
+        // slash can introduce one even without whitespace after the operator.
+        var cursor = source.index(after: start)
         while cursor < limit, Self.operatorCharacters.contains(source[cursor]) {
+            if source[cursor...].hasPrefix("//") || source[cursor...].hasPrefix("/*") {
+                break
+            }
             source.formIndex(after: &cursor)
         }
         return cursor

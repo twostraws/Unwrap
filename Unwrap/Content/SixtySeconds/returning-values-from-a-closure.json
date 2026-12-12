@@ -10,7 +10,7 @@
             "code": "let driving = { (place: String) in\n  print(\"I'm going to \\(place) in my car\")\n}"
         },
         {
-            "text": "We want a closure that returns a string rather than printing the message directly, so we need to use `-> String` before `in`, then use `return` just like a normal function:"
+            "text": "Let's make the closure return a string. We can write `-> String` before `in` to make the return type explicit, then use `return` just like a normal function."
         },
         {
             "code": "let drivingWithReturn = { (place: String) -> String in\n  return \"I'm going to \\(place) in my car\"\n}"
@@ -38,12 +38,12 @@
             "reason": "This code is valid Swift."
         },
         {
-            "answer": "let bakeBirthdayCake = { (name: String) -> Int in\n\tprint(\"I've made a cake for \\(name); here's the bill.\")\n\treturn 50\n}",
-            "reason": "This code is valid Swift."
+            "answer": "let shovelSnow = { (depth) -> String in\n\tif depth < 1 {\n\t\treturn \"OK, I can do this...\"\n\t} else {\n\t\treturn \"I need some help!\"\n\t}\n}",
+            "reason": "Swift infers that `depth` is an `Int` because it's compared with 1."
         },
         {
-            "answer": "var costToShootMovie = { (location: String) -> Int in\n\tif location == \"UK\" {\n\t\treturn 1_000_000\n\t} else if location == \"US\" {\n\t\treturn 5_000_000\n\t} else {\n\t\treturn 500_000\n\t}\n}",
-            "reason": "This code is valid Swift."
+            "answer": "let goSurfing = { (waveHeight: Int) in\n\tif waveHeight < 5 {\n\t\treturn \"Let's go!\"\n\t} else if waveHeight < 10 {\n\t\treturn \"This could be tricky\"\n\t} else if waveHeight < 20 {\n\t\treturn \"Only a pro could do that\"\n\t} else {\n\t\treturn \"No way!\"\n\t}\n}",
+            "reason": "Every branch returns a string, so Swift can infer the closure's return type."
         },
         {
             "answer": "var difficultyRating = { (trick: String) -> Int in\n\tif trick == \"ollie\" {\n\t\treturn 1\n\t} else if trick == \"Yoyo Plant\" {\n\t\treturn 3\n\t} else if trick == \"900\" {\n\t\treturn 5\n\t} else {\n\t\treturn 0\n\t}\n}\nprint(difficultyRating(\"ollie\"))",
@@ -56,12 +56,12 @@
     ],
     "wrong": [
         {
-            "answer": "let shovelSnow = { (depth) -> String in\n\tif depth < 1 {\n\t\treturn \"OK, I can do this...\"\n\t} else {\n\t\treturn \"I need some help!\"\n\t}\n}",
-            "reason": "This doesn't tell Swift what data type `depth` will be."
+            "answer": "let bakeBirthdayCake = { (name: String) -> Int in\n\tprint(\"I've made a cake for \\(name); here's the bill.\")\n}",
+            "reason": "This closure promises to return an `Int`, but it only prints a message."
         },
         {
-            "answer": "let goSurfing = { (waveHeight: Int) in\n\tif waveHeight < 5 {\n\t\treturn \"Let's go!\"\n\t} else if waveHeight < 10 {\n\t\treturn \"This could be tricky\"\n\t} else if waveHeight < 20 {\n\t\treturn \"Only a pro could do that\"\n\t} else {\n\t\treturn \"No way!\"\n\t}\n}",
-            "reason": "This doesn't tell Swift what data type will be returned."
+            "answer": "var costToShootMovie = { (location: String) -> Int in\n\tif location == \"UK\" {\n\t\treturn 1_000_000\n\t} else if location == \"US\" {\n\t\treturn 5_000_000\n\t} else {\n\t\treturn \"500,000\"\n\t}\n}",
+            "reason": "The closure must return an `Int`, but the last branch returns a string."
         },
         {
             "answer": "let convertNumerals = { (numeral: String) -> String in\n\tswitch numeral {\n\tcase \"I\":\n\t\treturn \"1\"\n\tcase \"II\":\n\t\treturn \"2\"\n\tcase \"III\":\n\t\treturn \"3\"\n\t}\n}\nprint(convertNumerals(\"II\"))",

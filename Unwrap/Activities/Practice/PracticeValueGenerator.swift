@@ -67,24 +67,37 @@ struct PracticeValueGenerator {
         random.element(from: ["<", ">", "<=", ">=", "==", "!="]) ?? "=="
     }
 
-    func instance(of type: ValueType) -> String {
+    func instance(of type: ValueType, excluding used: Set<String> = []) -> String {
         let storage = letOrVar()
+
+        func declaration(_ name: String, _ assignment: String) -> String {
+            var code = "\(storage) \(name)\(assignment)"
+            var suffix = 2
+
+            // Each suffix rules out one previous choice, even if the random source never changes.
+            while used.contains(code) {
+                code = "\(storage) \(name)\(suffix)\(assignment)"
+                suffix += 1
+            }
+
+            return code
+        }
 
         switch type {
         case .string:
             let choice = stringChoice()
             let annotation = includesTypeAnnotation() ? ": String" : ""
             let value = random.element(from: choice.values) ?? "Swift"
-            return "\(storage) \(choice.name)\(annotation) = \"\(value)\""
+            return declaration(choice.name, "\(annotation) = \"\(value)\"")
 
         case .integer:
             let name = integerName().name
             let annotation = includesTypeAnnotation() ? ": Int" : ""
-            return "\(storage) \(name)\(annotation) = \(random.nextInt(in: 1...9))"
+            return declaration(name, "\(annotation) = \(random.nextInt(in: 1...9))")
 
         case .boolean:
             let annotation = includesTypeAnnotation() ? ": Bool" : ""
-            return "\(storage) \(booleanName())\(annotation) = \(boolean())"
+            return declaration(booleanName(), "\(annotation) = \(boolean())")
 
         case .double:
             let annotation = includesTypeAnnotation() ? ": Double" : ""
@@ -92,10 +105,10 @@ struct PracticeValueGenerator {
             if annotation.isEmpty, value.contains(".") == false {
                 value.append(".0")
             }
-            return "\(storage) \(floatingPointName())\(annotation) = \(value)"
+            return declaration(floatingPointName(), "\(annotation) = \(value)")
 
         case .float:
-            return "\(storage) \(floatingPointName()): Float = \(floatingPointValue())"
+            return declaration(floatingPointName(), ": Float = \(floatingPointValue())")
         }
     }
 

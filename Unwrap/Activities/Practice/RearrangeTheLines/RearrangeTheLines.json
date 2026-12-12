@@ -31,8 +31,8 @@
 	},
 	{
 		"question": "This code should print the names of people joining a band.",
-		"hint": "This is a variadic function, so `names` will be an array.",
-		"code": "func makeBand(names: String...) {\n\tprint(\"Let's start a band...\")\n\tfor name in names {\n\t\tprint(\"\\(name) wants to join!\")\n\t}\n}"
+		"hint": "Define the variadic function before calling it. Inside the function, `names` will be an array.",
+		"code": "func makeBand(names: String...) {\n\tprint(\"Let's start a band...\")\n\tfor name in names {\n\t\tprint(\"\\(name) wants to join!\")\n\t}\n}\nmakeBand(names: \"John\", \"Paul\", \"George\", \"Ringo\")"
 	},
 	{
 		"question": "This code should return true if all ages are 18 or over.",
@@ -132,7 +132,7 @@
 	{
 		"question": "This code should create two classes, then print a fact.",
 		"hint": "Create the `Bird` class first.",
-		"code": "class Bird {\n\tvar wingspan: Double? = nil\n}\nclass Eagle: Bird { }\nlet bird = Bird()\nif let eagle = bird as? Eagle {\n\tif let wingspan = eagle.wingspan {\n\t\tprint(\"The eagle's wingspan is \\(wingspan).\")\n\t} else {\n\t\tprint(\"This eagle has an unknown wingspan.\")\n\t}\n}"
+		"code": "class Bird {\n\tvar wingspan: Double? = nil\n}\nclass Eagle: Bird { }\nlet bird: Bird = Eagle()\nif let eagle = bird as? Eagle {\n\tif let wingspan = eagle.wingspan {\n\t\tprint(\"The eagle's wingspan is \\(wingspan).\")\n\t} else {\n\t\tprint(\"This eagle has an unknown wingspan.\")\n\t}\n}"
 	},
 	{
 		"question": "This code should mow grass to a specific height if it was provided.",

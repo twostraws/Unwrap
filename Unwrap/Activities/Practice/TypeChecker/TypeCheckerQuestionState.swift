@@ -38,23 +38,19 @@ struct TypeCheckerQuestionState: Equatable {
         prompt = "Which of these produces \(article) `\(correctType.rawValue)`?"
 
         let correctCount = random.nextInt(in: 4...6)
-        var generatedChoices = [Choice]()
-        var nextID = 0
-
-        for _ in 0..<correctCount {
-            generatedChoices.append(
-                Choice(id: nextID, code: generator.instance(of: correctType), isCorrect: true)
-            )
-            nextID += 1
-        }
-
         let wrongTypes = types.filter { $0 != correctType }
-        while generatedChoices.count < 10 {
-            let type = random.element(from: wrongTypes) ?? .integer
-            generatedChoices.append(
-                Choice(id: nextID, code: generator.instance(of: type), isCorrect: false)
-            )
-            nextID += 1
+        var generatedChoices = [Choice]()
+        var usedCodes = Set<String>()
+
+        for id in 0..<10 {
+            let isCorrect = id < correctCount
+            let type = isCorrect ? correctType : random.element(from: wrongTypes) ?? .integer
+            var code = generator.instance(of: type)
+            if usedCodes.contains(code) {
+                code = generator.instance(of: type, excluding: usedCodes)
+            }
+            usedCodes.insert(code)
+            generatedChoices.append(Choice(id: id, code: code, isCorrect: isCorrect))
         }
 
         choices = random.shuffled(generatedChoices)

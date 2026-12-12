@@ -75,6 +75,13 @@ struct ChallengesView: View {
             }
         }
         .navigationSplitViewStyle(.balanced)
+        .onChange(of: model.hasCompletedToday) {
+            // A result from another device can remove the selected challenge from the list.
+            if model.hasCompletedToday, model.awardModel == nil {
+                model.abandonChallenge()
+                isChallengeSelected = nil
+            }
+        }
         .onChange(of: isChallengeSelected) { _, isSelected in
             if isSelected == true {
                 if model.startChallenge() == false {

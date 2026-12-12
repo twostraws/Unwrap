@@ -33,6 +33,7 @@ final class User: Codable {
     var streakDays = 1
     var bestStreak = 1
     var lastStreakEntry = Date()
+    @ObservationIgnored var hasLocalStreakOnly = false
 
     /// Stores the list of sections the user has learned.
     private var learnedSections = Set<String>()
@@ -103,8 +104,7 @@ final class User: Codable {
     }
 
     func hasCompletedChallenge(on date: Date) -> Bool {
-        guard let mostRecent = dailyChallenges.first else { return false }
-        return mostRecent.date.isSameDay(as: date)
+        dailyChallenges.contains { $0.date.isSameDay(as: date) }
     }
 
     // MARK: - Methods
@@ -184,6 +184,8 @@ final class User: Codable {
     /// Challenges are inserted at the start of the array so that
     /// most recently completed are shown first.
     func completedChallenge(score: Int, at date: Date = .now) {
+        // Another device may have recorded today's result while this challenge was open.
+        guard hasCompletedChallenge(on: date) == false else { return }
         let result = ChallengeResult(date: date, score: score)
         dailyChallenges.insert(result, at: 0)
         statusChanged()
@@ -234,7 +236,7 @@ final class User: Codable {
             }
         }
 
-        save()
+        saveStreak()
     }
 
     /// Persists user changes. Observation updates the SwiftUI hierarchy directly.
@@ -286,6 +288,7 @@ final class User: Codable {
 
     /// Updates this observable instance without breaking references held by active sessions.
     func replaceProgress(with source: User) {
+        clearLocalStreak()
         (streakDays, bestStreak, lastStreakEntry) = (source.streakDays, source.bestStreak, source.lastStreakEntry)
         (learnedSections, reviewedSections) = (source.learnedSections, source.reviewedSections)
         (practiceSessions, practicePoints) = (source.practiceSessions, source.practicePoints)

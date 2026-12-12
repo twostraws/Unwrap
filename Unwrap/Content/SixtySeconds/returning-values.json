@@ -4,7 +4,7 @@
             "text": "As well as receiving data, functions can also send back data. To do this, write a dash then a right angle bracket after your function’s parameter list, then tell Swift what kind of data will be returned."
         },
         {
-            "text": "Inside your function, you use the `return` keyword to send a value back if you have one. Your function then immediately exits, sending back that value – no other code from that function will be run."
+            "text": "Inside your function, you can use the `return` keyword to send a value back and exit the function immediately. If the function contains just one expression, Swift can return its value automatically."
         },
         {
             "text": "We could rewrite our `square()` function to return a value rather than print it directly:"
@@ -30,8 +30,8 @@
     "syntaxHighlighting": true,
     "correct": [
         {
-            "answer": "func read(books: [String]) -> Bool {\n\tfor book in books {\n\t\tprint(\"I'm reading \\(book)\")\n\t}\n\treturn true\n}",
-            "reason": "This code is valid Swift."
+            "answer": "func giveDog(food: String) -> String {\n\tif food == \"treat\" {\n\t\t\"The dog ate it\"\n\t} else {\n\t\t\"The dog stared in disgust\"\n\t}\n}",
+            "reason": "The function contains a single `if` expression, so Swift returns the string from the matching branch automatically."
         },
         {
             "answer": "func isEveryoneAdult(ages: [Int]) -> Bool {\n\tfor age in ages {\n\t\tif age < 18 {\n\t\t\treturn false\n\t\t}\n\t}\n\treturn true\n}\nisEveryoneAdult(ages: [10, 20, 16, 24])",
@@ -76,8 +76,8 @@
             "reason": "This does not return a value if `color` is not \"tartan\"."
         },
         {
-            "answer": "func giveDog(food: String) -> String {\n\tif food == \"treat\" {\n\t\t\"The dog ate it\"\n\t} else {\n\t\t\"The dog stared in disgust\"\n\t}\n}",
-            "reason": "This function should return a string, but doesn't return anything."
+            "answer": "func read(books: [String]) -> Bool {\n\tfor book in books {\n\t\tprint(\"I'm reading \\(book)\")\n\t}\n\treturn\n}",
+            "reason": "`read(books:)` promises to return a `Bool`, so `return` needs a value such as `true`."
         }
     ]
 }

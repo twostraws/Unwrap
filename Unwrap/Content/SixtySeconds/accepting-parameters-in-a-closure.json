@@ -23,7 +23,7 @@
     "postscript": "",
     "reviewType": "singleSelection",
     "question": "This code is valid Swift \u2013 true or false?",
-    "hint": "Parameters to closures don't have external names, and must have a type specified.",
+    "hint": "Closure parameters don't have argument labels. You need to specify a parameter's type if Swift can't infer it.",
     "syntaxHighlighting": true,
     "correct": [
         {
@@ -35,8 +35,8 @@
             "reason": "This code is valid Swift."
         },
         {
-            "answer": "let fixCar = { (problem: String) in\n\tprint(\"I fixed the \\(problem).\")\n}",
-            "reason": "This code is valid Swift."
+            "answer": "let calculateResult = { (answer) in\n\tif answer == 42 {\n\t\tprint(\"You're correct!\")\n\t} else {\n\t\tprint(\"Try again.\")\n\t}\n}",
+            "reason": "Swift infers that `answer` is an `Int` because it's compared with 42."
         },
         {
             "answer": "var click = { (button: Int) in\n\tif button >= 0 {\n\t\tprint(\"Button \\(button) was clicked.\")\n\t} else {\n\t\tprint(\"That button doesn't exist.\")\n\t}\n}",
@@ -53,8 +53,8 @@
     ],
     "wrong": [
         {
-            "answer": "let calculateResult = { (answer) in\n\tif answer == 42 {\n\t\tprint(\"You're correct!\")\n\t} else {\n\t\tprint(\"Try again.\")\n\t}\n}",
-            "reason": "Swift is unable to figure out what type of data `answer` is."
+            "answer": "let fixCar = { (problem) in\n\tprint(\"I fixed the \\(problem.uppercased()).\")\n}",
+            "reason": "Swift can't infer the type of `problem` from a call to `uppercased()`. Write `(problem: String)` instead."
         },
         {
             "answer": "printDocument = { (copies: Int) in\n\tfor _ in 1...copies {\n\t\tprint(\"Printing document...\")\n\t}\n}",

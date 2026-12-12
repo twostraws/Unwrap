@@ -223,7 +223,7 @@
 			},
 			{ 
 				"name": "PARAM_NAME",
-				"values": ["repetitions", "times", "count", "repeat"] 
+				"values": ["repetitions", "times", "count", "reps"]
 			},
 			{ 
 				"name": "RETURN_NAME",

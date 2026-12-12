@@ -41,6 +41,8 @@ struct FreeCodingCommentTests {
             CommentRemoval("Several line comments", code: "// one\nlet a = 1 // two\n// three", expectedOutput: " \nlet a = 1  \n "),
             CommentRemoval("A block comment in the middle of a line", code: "let a /* one */ = 1", expectedOutput: "let a   = 1"),
             CommentRemoval("A block comment that is the only space between words", code: "let/* one */a = 1", expectedOutput: "let a = 1"),
+            CommentRemoval("A block comment touching operators", code: "n+/* one */+m", expectedOutput: "n+ +m"),
+            CommentRemoval("A line comment touching an operator", code: "let n =// one\n1", expectedOutput: "let n = \n1"),
             CommentRemoval("A block comment over several lines", code: "let a = 1\n/* one\ntwo */\nlet b = 2", expectedOutput: "let a = 1\n \nlet b = 2"),
             CommentRemoval("Nested block comments", code: "a /* outer /* inner */ still outer */ b", expectedOutput: "a   b"),
             CommentRemoval("A block comment that is never closed", code: "let a = 1 /* never closed", expectedOutput: "let a = 1  "),

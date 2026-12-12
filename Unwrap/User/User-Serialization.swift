@@ -14,6 +14,45 @@ extension User {
     /// Where the time of the last save is stored. Existing installs already use this name, so it must not change.
     static let syncTimestampKey = "ZephyrSyncKey"
 
+    static let testStreakKey = "TestLocalStreak"
+    private static var localStreakKey: String {
+        isRunningTests ? testStreakKey : "LocalStreak"
+    }
+
+    /// Remember Home-only visits separately until the first save or a delayed
+    /// cloud profile arrives. A new streak must never compete with synced progress.
+    static func forLaunch(at now: Date = .now) -> User {
+        let savedUser = isRunningTests ? load() : synchronize()
+        if let savedUser {
+            savedUser.reconcileStreak(at: now)
+            return savedUser
+        }
+
+        let localStreak = decode(UserDefaults.standard.data(forKey: localStreakKey))
+        let user = localStreak ?? User(now: now)
+        user.hasLocalStreakOnly = true
+        if localStreak == nil {
+            user.saveStreak()
+        } else {
+            user.reconcileStreak(at: now)
+        }
+        return user
+    }
+
+    func saveStreak() {
+        if hasLocalStreakOnly {
+            UserDefaults.standard.set(encoded(), forKey: User.localStreakKey)
+        } else {
+            save()
+        }
+    }
+
+    func clearLocalStreak() {
+        guard hasLocalStreakOnly else { return }
+        hasLocalStreakOnly = false
+        UserDefaults.standard.removeObject(forKey: User.localStreakKey)
+    }
+
     /// Returns true when the app is running as the host for its unit tests.
     static var isRunningTests: Bool {
         isRunningTests(in: ProcessInfo.processInfo.environment)
@@ -37,6 +76,7 @@ extension User {
         }
 
         let isTestUser = testMode ?? User.isRunningTests
+        clearLocalStreak()
         if isTestUser {
             UserDefaults.standard.set(data, forKey: User.testUserKey)
             return
@@ -55,6 +95,7 @@ extension User {
     /// Destroys any existing user so we can be sure we have a blank slate when testing.
     static func destroyTestUser() {
         UserDefaults.standard.removeObject(forKey: testUserKey)
+        UserDefaults.standard.removeObject(forKey: testStreakKey)
     }
 
     /// Selects the complete local or cloud record at launch by timestamp:

@@ -16,10 +16,10 @@ extension Date {
 
     /// Calculates the number of days between two dates. Useful for figuring out whether the user's current streak is still active.
     func days(between otherDate: Date, calendar: Calendar = .current) -> Int {
-        let startOfSelf = calendar.startOfDay(for: self)
-        let startOfOther = calendar.startOfDay(for: otherDate)
-        let components = calendar.dateComponents([.day], from: startOfSelf, to: startOfOther)
-
-        return abs(components.day ?? 0)
+        // Midnight can be skipped when daylight saving time begins. Compare the
+        // calendar dates at the same local time instead of using their first hours.
+        guard let start = calendar.date(bySettingHour: 12, minute: 0, second: 0, of: self),
+              let end = calendar.date(bySettingHour: 12, minute: 0, second: 0, of: otherDate) else { return 0 }
+        return abs(calendar.dateComponents([.day], from: start, to: end).day ?? 0)
     }
 }

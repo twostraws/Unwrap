@@ -28,8 +28,8 @@
             "reason": "This code will print a message."
         },
         {
-            "answer": "func test(number: Int?) {\n\tguard let number = number else { return }\n\tprint(\"Number is \\(number)\")\n}\ntest(number: 42)",
-            "reason": "This code will print a message."
+            "answer": "func plantTree(_ type: String?) {\n\tguard let type else {\n\t\treturn\n\t}\n\tprint(\"Planting a \\(type).\")\n}\nplantTree(\"willow\")",
+            "reason": "`guard let type else` is shorthand for `guard let type = type else`. The function unwraps the string and prints \"Planting a willow.\""
         },
         {
             "answer": "func isLongEnough(_ string: String?) -> Bool {\n\tguard let string = string else { return false }\n\tif string.count >= 8 {\n\t\treturn true\n\t} else {\n\t\treturn false\n\t}\n}\nif isLongEnough(\"Mario Odyssey\") {\n\tprint(\"Let's play that!\")\n}",
@@ -62,8 +62,8 @@
             "reason": "`let composer = composer else` should read `guard let composer = composer else`."
         },
         {
-            "answer": "func plantTree(_ type: String?) {\n\tguard let type else {\n\t\treturn\n\t}\n\tprint(\"Planting a \\(type).\")\n}\nplantTree(\"willow\")",
-            "reason": "This needs to provide a name for the unwrapped `type` parameter, such as `guard let type = type else`."
+            "answer": "func test(number: Int?) {\n\tguard let number = number else { return }\n\tprint(\"Number is \\(number)\")\n}\ntest(number: nil)",
+            "reason": "The number is `nil`, so the `guard` statement exits the function before it can print anything."
         },
         {
             "answer": "func playScale(name: String?) {\n\tguard let name = name {\n\t\treturn\n\t}\n\tprint(\"Playing the \\(name) scale.\")\n}\nplayScale(name: \"C\")",

@@ -82,6 +82,44 @@ struct ChallengesModelTests {
         #expect(model.hasCompletedToday)
     }
 
+    @Test("A result synced during a challenge survives finishing or quitting", arguments: [true, false])
+    func syncedResult(finish: Bool) throws {
+        let now = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 5, day: 20, hour: 12)))
+        let user = User(now: now)
+        let model = makeModel(user: user, now: now)
+        try #require(model.startChallenge())
+
+        let incoming = User(now: now)
+        incoming.completedChallenge(score: 450, at: now.addingTimeInterval(-60))
+        user.replaceProgress(with: incoming)
+
+        if finish {
+            for _ in 0..<ChallengeSession.questionCount {
+                try #require(model.submit(.correct))
+                model.finishQuestionFeedback()
+            }
+        } else {
+            model.endChallenge()
+        }
+
+        #expect(user.dailyChallenges == incoming.dailyChallenges)
+        #expect(user.challengePoints == 450)
+        #expect(model.awardModel?.earnedPoints ?? 0 == 0)
+        #expect(model.question == nil)
+        #expect(model.startChallenge() == false)
+    }
+
+    @Test("Today's result locks the challenge even if synced history is out of order")
+    func unorderedHistory() throws {
+        let now = Date(timeIntervalSince1970: 50_000)
+        let yesterday = try #require(Calendar.current.date(byAdding: .day, value: -1, to: now))
+        let user = User(now: now)
+        user.dailyChallenges = [ChallengeResult(date: yesterday, score: 100), ChallengeResult(date: now, score: 450)]
+        let model = makeModel(user: user, now: now)
+
+        #expect(model.startChallenge() == false)
+    }
+
     @Test("Deleting today's result unlocks another attempt")
     func deletionUnlocksChallenge() {
         let now = Date(timeIntervalSince1970: 50_000)

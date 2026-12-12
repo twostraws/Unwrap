@@ -21,12 +21,7 @@ struct UnwrapApp: App {
             User.destroyTestUser()
         }
 
-        let user = if User.isRunningTests {
-            User.load(testMode: true) ?? User()
-        } else {
-            User.synchronize() ?? User()
-        }
-        user.reconcileStreak(at: .now)
+        let user = User.forLaunch()
 
         do {
             homeContent = try HomeContent()

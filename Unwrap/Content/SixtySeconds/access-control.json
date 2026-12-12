@@ -48,8 +48,8 @@
             "reason": "This code is valid Swift."
         },
         {
-            "answer": "struct App {\n\tvar name: String\n\tprivate var sales = 0\n\tinit(name: String) {\n\t\tself.name = name\n\t}\n}\nlet spotify = App(name: \"Spotify\")",
-            "reason": "This code is valid Swift."
+            "answer": "struct Doctor {\n\tvar name: String\n\tvar location: String\n\tprivate var currentPatient = \"No one\"\n}\nlet drJones = Doctor(name: \"Esther Jones\", location: \"Bristol\")",
+            "reason": "`currentPatient` has a default value, so Swift creates an initializer that accepts just `name` and `location`."
         },
         {
             "answer": "struct Customer {\n\tvar name: String\n\tprivate var creditCardNumber: Int\n\tinit(name: String, creditCard: Int) {\n\t\tself.name = name\n\t\tself.creditCardNumber = creditCard\n\t}\n}\nlet lottie = Customer(name: \"Lottie Knights\", creditCard: 1234567890)",
@@ -71,15 +71,15 @@
         },
         {
             "answer": "struct FacebookUser {\n\tprivate var privatePosts: [String]\n\tpublic var publicPosts: [String]\n}\nlet user = FacebookUser()",
-            "reason": "This has a private property, so Swift is unable to generate its memberwise initializer for us."
+            "reason": "Neither `privatePosts` nor `publicPosts` has a default value, so you can't create a `FacebookUser` with no arguments."
         },
         {
             "answer": "struct SecretAgent {\n\tprivate var actualName: String\n\tpublic var codeName: String\n\tinit(name: String, codeName: String) {\n\t\tself.actualName = name\n\t\tself.codeName = codeName\n\t}\n}\nlet bond = SecretAgent(name: \"James Bond\", codeName: 007)",
             "reason": "The `codeName` property is marked as a string, but the code attempts to use an integer."
         },
         {
-            "answer": "struct Doctor {\n\tvar name: String\n\tvar location: String\n\tprivate var currentPatient = \"No one\"\n}\nlet drJones = Doctor(name: \"Esther Jones\", location: \"Bristol\")",
-            "reason": "This has a private property, so Swift is unable to generate its memberwise initializer for us."
+            "answer": "struct App {\n\tvar name: String\n\tprivate var sales = 0\n\tinit(name: String) {\n\t\tself.name = name\n\t}\n}\nlet spotify = App(name: \"Spotify\")\nprint(spotify.sales)",
+            "reason": "`sales` is private, so you can't read it from outside `App`."
         },
         {
             "answer": "struct Order {\n\tprivate var id: Int\n\tinit(id: Int) {\n\t\tself.id = id\n\t}\n}\nlet order = Order(id: \"1\")",
