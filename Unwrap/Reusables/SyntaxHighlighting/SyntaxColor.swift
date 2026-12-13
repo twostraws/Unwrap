@@ -30,24 +30,24 @@ nonisolated struct SyntaxColor: Equatable, Hashable, Sendable {
     }
 
     var cssHex: String {
-        let redByte = Int((red * 255).rounded())
-        let greenByte = Int((green * 255).rounded())
-        let blueByte = Int((blue * 255).rounded())
-        return "#\(Self.hexByte(redByte))\(Self.hexByte(greenByte))\(Self.hexByte(blueByte))"
+        let rgb = "#\(Self.hexByte(red))\(Self.hexByte(green))\(Self.hexByte(blue))"
+        return alpha == 1 ? rgb : rgb + Self.hexByte(alpha)
     }
 
     var swiftUIColor: Color {
         Color(red: red, green: green, blue: blue, opacity: alpha)
     }
 
-    private static func hexByte(_ value: Int) -> String {
-        let digits = Array("0123456789ABCDEF")
-        return String([digits[value / 16], digits[value % 16]])
+    private static func hexByte(_ value: Double) -> String {
+        let byte = Int((value * 255).rounded())
+        let hex = String(byte, radix: 16, uppercase: true)
+        return byte < 16 ? "0" + hex : hex
     }
 }
 
 private extension Comparable {
     nonisolated func clamped(to range: ClosedRange<Self>) -> Self {
-        min(max(self, range.lowerBound), range.upperBound)
+        // Keep NaN from reaching the integer conversion for CSS colors.
+        min(range.upperBound, max(range.lowerBound, self))
     }
 }

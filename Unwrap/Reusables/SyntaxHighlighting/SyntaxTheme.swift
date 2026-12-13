@@ -71,7 +71,7 @@ nonisolated struct SyntaxTheme: Equatable, Sendable, Identifiable {
         colors: [
             .plain: .rgb(255, 255, 255),
             .operator: .rgb(255, 255, 255),
-            .comment: .rgb(108, 121, 134),
+            .comment: .rgb(124, 137, 150),
             .keyword: .rgb(252, 95, 163),
             .number: .rgb(150, 134, 245),
             .string: .rgb(252, 106, 93),
@@ -85,7 +85,7 @@ nonisolated struct SyntaxTheme: Equatable, Sendable, Identifiable {
     private static let githubLightStyles: [SyntaxTokenKind: SyntaxTextStyle] = styles(
         foreground: .rgb(36, 41, 47),
         colors: [
-            .comment: .rgb(110, 119, 129),
+            .comment: .rgb(104, 113, 123),
             .keyword: .rgb(207, 34, 46),
             .number: .rgb(5, 80, 174),
             .string: .rgb(10, 48, 105),

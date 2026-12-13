@@ -51,18 +51,22 @@ struct SyntaxHighlightingRendererTests {
         #expect(html.contains("<script>") == false)
     }
 
-    @Test("HTML output applies both theme variants")
+    @Test("HTML selects the matching light and dark rules in the stylesheet")
     func htmlThemes() throws {
         let highlighted = try SyntaxHighlighter().highlight("let value = \"Hello\"", language: .swift)
         let renderer = HTMLSyntaxRenderer()
         let light = renderer.render(highlighted, theme: .xcode, variant: .light)
         let dark = renderer.render(highlighted, theme: .xcode, variant: .dark)
+        let css = renderer.stylesheet(for: [.xcode])
 
         #expect(light.contains("data-theme=\"xcode\""))
         #expect(light.contains("data-variant=\"light\""))
-        #expect(light.contains("#AA0D91"))
         #expect(dark.contains("data-variant=\"dark\""))
-        #expect(dark.contains("#FC5FA3"))
+        #expect(css.contains(#"[data-theme="xcode"][data-variant="light"]"#))
+        #expect(css.contains(#"[data-theme="xcode"][data-variant="dark"]"#))
+        #expect(!css.contains(#"[data-theme="github"]"#))
+        #expect(css.contains("#AA0D91"))
+        #expect(css.contains("#FC5FA3"))
         #expect(light != dark)
     }
 
@@ -88,11 +92,12 @@ struct SyntaxHighlightingRendererTests {
         #expect(CodeLineWrapping.enabled.allowsWrapping)
         #expect(CodeLineWrapping.disabled.allowsHyphenation == false)
         #expect(CodeLineWrapping.enabled.allowsHyphenation == false)
-        #expect(scrolling.contains("white-space: pre"))
-        #expect(scrolling.contains("overflow-x: auto"))
-        #expect(wrapping.contains("white-space: pre-wrap"))
-        #expect(wrapping.contains("overflow-wrap: anywhere"))
-        #expect(wrapping.contains("hyphens: none"))
+        #expect(!scrolling.contains("unwrap-wrap"))
+        #expect(wrapping.contains("unwrap-wrap"))
+        let css = renderer.stylesheet()
+        #expect(css.contains("pre.unwrap-code:not(.unwrap-wrap) { white-space: pre; overflow-x: auto; }"))
+        #expect(css.contains("pre.unwrap-code.unwrap-wrap { white-space: pre-wrap; overflow-wrap: anywhere; }"))
+        #expect(css.contains("hyphens: none"))
     }
 
     @Test("Empty and plain source render without special cases leaking")

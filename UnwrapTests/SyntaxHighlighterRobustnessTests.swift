@@ -26,7 +26,9 @@ struct SyntaxHighlighterRobustnessTests {
         let source = #"const template = `https://${host}/path`; const matcher = /user-[a-z/]+/giu; const value = input ?? "/* literal */";"#
         let highlighted = try SyntaxHighlighter().highlight(source, language: .javascript)
 
-        #expect(try highlighted.tokenKind(for: "`https://${host}/path`") == .string)
+        #expect(try highlighted.tokenKind(for: "`https://") == .string)
+        #expect(try highlighted.tokenKind(for: "host") == .identifier)
+        #expect(try highlighted.tokenKind(for: "/path`") == .string)
         #expect(try highlighted.tokenKind(for: "/user-[a-z/]+/giu") == .regex)
         #expect(try highlighted.tokenKind(for: "??") == .operator)
         #expect(try highlighted.tokenKind(for: #""/* literal */""#) == .string)
@@ -64,12 +66,13 @@ struct SyntaxHighlighterRobustnessTests {
         next""" if value is not None else None
         """#
         let highlighted = try SyntaxHighlighter().highlight(source, language: .python)
-        let formattedRawString = "fr\"\"\"value {value}\nnext\"\"\""
 
         #expect(try highlighted.tokenKind(for: "@cache") == .attribute)
         #expect(try highlighted.tokenKind(for: "async") == .keyword)
         #expect(try highlighted.tokenKind(for: "def") == .keyword)
-        #expect(try highlighted.tokenKind(for: formattedRawString) == .string)
+        #expect(try highlighted.tokenKind(for: "fr\"\"\"value ") == .string)
+        #expect(highlighted.tokens.contains { source[$0.range] == "value" && $0.scopes == ["source.python", "interpolation", "identifier"] })
+        #expect(try highlighted.tokenKind(for: "\nnext\"\"\"") == .string)
         #expect(try highlighted.tokenKind(for: "None") == .keyword)
         highlighted.validateRanges()
     }
@@ -95,7 +98,9 @@ struct SyntaxHighlighterRobustnessTests {
         let highlighted = try SyntaxHighlighter().highlight(source, language: .cSharp)
 
         #expect(try highlighted.tokenKind(for: "var") == .keyword)
-        #expect(try highlighted.tokenKind(for: ##"$@"Path {root}\folder ""quoted""""##) == .string)
+        #expect(try highlighted.tokenKind(for: #"$@"Path "#) == .string)
+        #expect(try highlighted.tokenKind(for: "root") == .identifier)
+        #expect(try highlighted.tokenKind(for: ##"\folder ""quoted""""##) == .string)
         highlighted.validateRanges()
     }
 
@@ -176,7 +181,9 @@ struct SyntaxHighlighterRobustnessTests {
             language: .sql
         )
 
-        #expect(try shell.tokenKind(for: "${input:-fallback}") == .variable)
+        #expect(try shell.tokenKind(for: "input") == .variable)
+        #expect(try shell.tokenKind(for: ":-") == .operator)
+        #expect(try shell.tokenKind(for: "fallback") == .string)
         #expect(try shell.tokenKind(for: "printf") == .builtin)
         #expect(try sql.tokenKind(for: "SELECT") == .keyword)
         #expect(try sql.tokenKind(for: "COALESCE") == .builtin)
@@ -212,17 +219,19 @@ struct SyntaxHighlighterRobustnessTests {
                 "let greeting = \"Hello, \\(name)\"",
                 language: .swift
             )
-            let html = HTMLSyntaxRenderer().render(
+            let renderer = HTMLSyntaxRenderer()
+            let html = renderer.render(
                 highlighted,
                 theme: .xcode,
                 variant: .dark,
                 options: SyntaxRenderingOptions(lineWrapping: .enabled)
             )
-            return (highlighted, html)
+            return (highlighted, html, renderer.stylesheet())
         }.value
 
         #expect(result.0.source == "let greeting = \"Hello, \\(name)\"")
         #expect(result.1.contains("data-theme=\"xcode\""))
-        #expect(result.1.contains("hyphens: none"))
+        #expect(result.1.contains("unwrap-wrap"))
+        #expect(result.2.contains("hyphens: none"))
     }
 }

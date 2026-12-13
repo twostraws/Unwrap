@@ -71,6 +71,14 @@ struct SyntaxHighlighterLanguageTests {
         #expect(try highlighted.tokenKind(for: "custom source") == .code)
     }
 
+    @Test("The XML alias respects a replacement markup grammar")
+    func customXMLGrammar() throws {
+        let highlighter = SyntaxHighlighter(additionalGrammars: [.markup: FixtureSyntaxGrammar()])
+        let result = try highlighter.highlight("<title><b/></title>", languageIdentifier: "xml")
+        #expect(result.language == .markup)
+        #expect(result.tokens.map(\.kind) == [.code])
+    }
+
     @Test("Every bundled language produces useful semantic tokens")
     func bundledLanguageFixtures() throws {
         let fixtures = [
@@ -81,8 +89,8 @@ struct SyntaxHighlighterLanguageTests {
             ),
             SyntaxFixture(
                 language: .javascript,
-                source: "const greet = (name) => `Hello ${name}`;",
-                expectations: ["const": .keyword, "=>": .operator, "`Hello ${name}`": .string]
+                source: "const greet = (user) => `Hello ${user.name}`;",
+                expectations: ["const": .keyword, "=>": .operator, "`Hello ": .string, "${": .operator, "name": .property]
             ),
             SyntaxFixture(
                 language: .typescript,
@@ -166,8 +174,8 @@ struct SyntaxHighlighterLanguageTests {
             ),
             SyntaxFixture(
                 language: .ruby,
-                source: "users.filter_map { |user| user.name unless user.nil? }",
-                expectations: ["filter_map": .function, "unless": .keyword, "nil": .keyword]
+                source: "users.filter_map { |user| user.name unless user.nil? || user.name == nil }",
+                expectations: ["filter_map": .function, "unless": .keyword, "nil?": .function, "nil": .keyword]
             ),
             SyntaxFixture(
                 language: .markup,
