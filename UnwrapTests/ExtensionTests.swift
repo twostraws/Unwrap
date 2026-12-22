@@ -72,6 +72,41 @@ struct ExtensionTests {
                 input: "for i in (1…100) {",
                 expectedOutput: "for @1@ in 1 ... 100 {"
             ),
+            // Taking the parentheses off a range must not join it to the words on either side.
+            StringTransformationExpectation(
+                input: "for i in(1...100)where i > 5 {",
+                expectedOutput: "for @1@ in 1 ... 100 where @1@ > 5 {"
+            ),
+            // Spaces just inside parentheses and square brackets are a matter of style.
+            StringTransformationExpectation(
+                input: "print( numbers[ 0 ] )",
+                expectedOutput: "print(numbers[0])"
+            ),
+            StringTransformationExpectation(
+                input: "let doubled = numbers.map( { $0 * 2 } )",
+                expectedOutput: "let &1& = numbers.map{\n$0 * 2\n}"
+            ),
+            StringTransformationExpectation(
+                input: "var doubled : [ Int ] = [ ]",
+                expectedOutput: "var &1& = [Int]()"
+            ),
+            // A function keeps its own name when a parameter or a value inside it has the same one.
+            StringTransformationExpectation(
+                input: "func square(square: Int) -> Int {\n\treturn square * square\n}",
+                expectedOutput: "func #1#(%1%: Int) -> Int {\nreturn %1% * %1%\n}"
+            ),
+            StringTransformationExpectation(
+                input: "func square(of square: Int) -> Int {\n\treturn square * square\n}",
+                expectedOutput: "func #1#(%1%: Int) -> Int {\nreturn %1% * %1%\n}"
+            ),
+            StringTransformationExpectation(
+                input: "func square(number: Int) -> Int {\n\tlet square = number * number\n\treturn square\n}",
+                expectedOutput: "func #1#(%1%: Int) -> Int {\nlet &1& = %1% * %1%\nreturn &1&\n}"
+            ),
+            StringTransformationExpectation(
+                input: "func count(limit: Int) -> Int {\n\tvar sum = 0\n\tfor count in 1...limit {\n\t\tsum += count\n\t}\n\treturn sum\n}",
+                expectedOutput: "func #1#(%1%: Int) -> Int {\nvar &1& = 0\nfor @1@ in 1 ... %1% {\n&1& += @1@\n}\nreturn &1&\n}"
+            ),
             // The evaluator turns optionalreturn into an optional return, so it must survive anonymizing.
             StringTransformationExpectation(
                 input: "words.map {optionalreturn $0.uppercased()}",

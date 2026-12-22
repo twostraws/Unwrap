@@ -103,7 +103,7 @@ struct TapToCodeQuestionView: View {
             // There is nothing to submit until every piece of code has been used.
             if state.isReadyToSubmit {
                 PrimaryActionButton(
-                    title: "Submit",
+                    title: state.primaryActionTitle,
                     systemImage: state.outcome.map { $0 == .correct ? "checkmark" : "xmark" },
                     color: primaryBackground,
                     action: primaryAction

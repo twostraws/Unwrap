@@ -74,7 +74,7 @@ struct FreeCodingQuestionView: View {
         .actionBar {
             if isCodeEditorFocused.wrappedValue == false {
                 PrimaryActionButton(
-                    title: "Submit",
+                    title: state.primaryActionTitle,
                     systemImage: state.outcome.map { $0 == .correct ? "checkmark" : "xmark" },
                     color: primaryBackground,
                     action: primaryAction

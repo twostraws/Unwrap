@@ -110,6 +110,29 @@ struct FreeCodingAnswerTests {
         }
     }
 
+    @Test("Every shipped answer pattern is accepted by its own question")
+    func shippedPatternsAcceptThemselves() throws {
+        let evaluator = FreeCodingEvaluator()
+
+        for question in try FreeCodingAnswerFixtures.shippedQuestions() {
+            for acceptedAnswer in question.answers {
+                // Write the pattern out the ways a learner could: with either keyword, and with or without return.
+                for (keyword, returnKeyword) in [("var", "return"), ("let", "")] {
+                    let answer = acceptedAnswer
+                        .replacing("letvar", with: keyword)
+                        .replacing("optionalreturn", with: returnKeyword)
+                    let evaluation = evaluator.evaluate(
+                        answer: "\(question.startingCode)\n\(answer)",
+                        startingCode: question.startingCode,
+                        acceptedAnswers: question.answers
+                    )
+
+                    #expect(evaluation.isCorrect, "“\(question.question)” rejected its own answer: \(answer)")
+                }
+            }
+        }
+    }
+
     @Test("Every shipped answer pattern compiles to a regular expression")
     func shippedPatternsCompile() throws {
         let evaluator = FreeCodingEvaluator()

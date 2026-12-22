@@ -108,25 +108,4 @@ struct UtilityBehaviorTests {
             }
         }
     }
-
-    @Test("Regex replacement changes exactly one capture")
-    func singleRegexReplacement() {
-        let original = "cat cat cat"
-        let replaced = original.replacingOne(of: "(cat)", with: "dog")
-
-        #expect(occurrences(of: "dog", in: replaced) == 1)
-        #expect(occurrences(of: "cat", in: replaced) == 2)
-        #expect("cat".replacingOne(of: "(dog)", with: "bird") == "cat")
-    }
-
-    @Test("Regex replacement respects extended Unicode graphemes")
-    func unicodeRegexReplacement() {
-        let source = "A👩🏽‍💻B"
-
-        #expect(source.replacingOne(of: "(👩🏽‍💻)", with: "Swift") == "ASwiftB")
-    }
-
-    private func occurrences(of needle: String, in haystack: String) -> Int {
-        haystack.components(separatedBy: needle).count - 1
-    }
 }

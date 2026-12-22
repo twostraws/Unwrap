@@ -9,6 +9,7 @@ struct LearnDestinationView: View {
     let user: User
     @Binding var selection: LearnRoute?
     let lesson: Lesson?
+    let openBrowser: @MainActor @Sendable (URL) -> Void
 
     var body: some View {
         Group {
@@ -21,7 +22,7 @@ struct LearnDestinationView: View {
                         LearnStudyFlowView(
                             lesson: lesson,
                             user: user,
-                            openBrowser: showBrowser,
+                            openBrowser: openBrowser,
                             onFinished: clearSelection
                         )
                         .id(title)
@@ -31,8 +32,6 @@ struct LearnDestinationView: View {
                             systemImage: "exclamationmark.triangle"
                         )
                     }
-                case .browser(let url):
-                    BrowserView(url: url)
                 }
             } else {
                 PleaseSelectView(prompt: "Please select a topic to learn")
@@ -54,9 +53,5 @@ struct LearnDestinationView: View {
 
     private func clearSelection() {
         selection = nil
-    }
-
-    private func showBrowser(_ url: URL) {
-        selection = .browser(url)
     }
 }

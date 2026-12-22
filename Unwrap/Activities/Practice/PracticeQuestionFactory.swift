@@ -188,12 +188,14 @@ final class PracticeQuestionFactory {
         let components = try content.components.map {
             try resolver.resolve($0, context: existingCode.context).output
         }
+        let alternativeSolutions = try content.alternativeSolutions(for: components)
 
         return .tapToCode(
             TapToCodeQuestionState(
                 prompt: prompt.output,
                 existingCode: existingCode.output,
                 components: components,
+                alternativeSolutions: alternativeSolutions,
                 random: random
             )
         )

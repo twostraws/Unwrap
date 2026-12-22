@@ -30,7 +30,11 @@
             "func myFunction(input1:String,input2:String) -> Bool{\nif input1.uppercased() != input2.uppercased(){\nreturn false\n}else{\nreturn true\n}\n}",
             "func myFunction(input1:String,input2:String) -> Bool{\nif input1.uppercased() != input2.uppercased(){\nreturn false\n}\nreturn true\n}",
             "func myFunction(input1:String,input2:String) -> Bool{\nguard input1.uppercased() != input2.uppercased() else { return true }\nreturn false\n}",
-            "func myFunction(input1:String,input2:String) -> Bool{\noptionalreturn input1.caseInsensitiveCompare(input2) == .orderedSame\n}"
+            "func myFunction(input1:String,input2:String) -> Bool{\noptionalreturn input1.caseInsensitiveCompare(input2) == .orderedSame\n}",
+            "func myFunction(input1:String,input2:String) -> Bool{\nletvar first:String = input1.lowercased()\nletvar second:String = input2.lowercased()\nreturn first == second\n}",
+            "func myFunction(input1:String,input2:String) -> Bool{\nletvar first:String = input1.lowercased()\nletvar second:String = input2.lowercased()\nreturn second == first\n}",
+            "func myFunction(input1:String,input2:String) -> Bool{\nletvar first:String = input1.uppercased()\nletvar second:String = input2.uppercased()\nreturn first == second\n}",
+            "func myFunction(input1:String,input2:String) -> Bool{\nletvar first:String = input1.uppercased()\nletvar second:String = input2.uppercased()\nreturn second == first\n}"
         ]
     },
     {
@@ -51,7 +55,8 @@
             "func myFunction(input1:String,input2:String) -> String{\nletvar array:[String] = [input1, input2]\nletvar result:String\nresult = array.joined()\nreturn result\n}",
             "func myFunction(input1:String,input2:String) -> String{\nletvar array:[String]\narray = [input1, input2]\nletvar result:String\nresult = array.joined()\nreturn result\n}",
             "func myFunction(input1:String,input2:String) -> String{\noptionalreturn [input1, input2].joined()\n}",
-            "func myFunction(input1:String,input2:String) -> String{\nletvar result:String = [input1, input2].joined()\nreturn result\n}"
+            "func myFunction(input1:String,input2:String) -> String{\nletvar result:String = [input1, input2].joined()\nreturn result\n}",
+            "func myFunction(input1:String,input2:String) -> String{\nvar result:String = input1\nresult += input2\nreturn result\n}"
         ]
     },
     {
@@ -81,7 +86,10 @@
         "answers": [
             "func myFunction(input1:Double, input2:Double) -> Double{\noptionalreturn input1 * input2\n}",
             "func myFunction(input1:Double, input2:Double) -> Double{\nletvar result:Double = input1 * input2\nreturn result\n}",
-            "func myFunction(input1:Double, input2:Double) -> Double{\nletvar result:Double\n result = input1 * input2\nreturn result\n}"
+            "func myFunction(input1:Double, input2:Double) -> Double{\nletvar result:Double\n result = input1 * input2\nreturn result\n}",
+            "func myFunction(input1:Double, input2:Double) -> Double{\noptionalreturn input2 * input1\n}",
+            "func myFunction(input1:Double, input2:Double) -> Double{\nletvar result:Double = input2 * input1\nreturn result\n}",
+            "func myFunction(input1:Double, input2:Double) -> Double{\nletvar result:Double\n result = input2 * input1\nreturn result\n}"
         ]
     },
     {
@@ -177,7 +185,18 @@
             "var newArray:[Int] = [Int]()\nfor i in 0...numbers.count - 1{\nletvar doubled:Int\ndoubled = numbers[i] * 2\nnewArray.append(doubled)\n}",
             "var newArray:[Int] = [Int]()\nfor i in 0...numbers.count - 1{\nletvar doubled:Int\ndoubled = 2 * numbers[i]\nnewArray.append(doubled)\n}",
             "var newArray:[Int] = [Int]()\nfor i in 0...(numbers.count - 1){\nletvar doubled:Int\ndoubled = numbers[i] * 2\nnewArray.append(doubled)\n}",
-            "var newArray:[Int] = [Int]()\nfor i in 0...(numbers.count - 1){\nletvar doubled:Int\ndoubled = 2 * numbers[i]\nnewArray.append(doubled)\n}"
+            "var newArray:[Int] = [Int]()\nfor i in 0...(numbers.count - 1){\nletvar doubled:Int\ndoubled = 2 * numbers[i]\nnewArray.append(doubled)\n}",
+            "var newArray:[Int] = [Int]()\nfor number in numbers{\nnewArray.append(number + number)\n}",
+            "var newArray:[Int] = [Int]()\nfor number in numbers{\nnewArray += [number * 2]\n}",
+            "var newArray:[Int] = [Int]()\nfor number in numbers{\nnewArray += [2 * number]\n}",
+            "var newArray:[Int] = [Int]()\nfor number in numbers{\nnewArray += [number + number]\n}",
+            "var newArray:[Int] = [Int]()\nfor number in numbers{\nletvar doubled:Int = number + number\nnewArray.append(doubled)\n}",
+            "letvar newArray:[Int] = numbers.map{optionalreturn $0 + $0}",
+            "letvar newArray:[Int] = numbers.map{num in optionalreturn num + num}",
+            "letvar newArray:[Int] = numbers.map{num in\n\toptionalreturn num + num\n}",
+            "var newArray:[Int] = [Int]()\nfor i in 0..<numbers.count{\nnewArray.append(numbers[i] + numbers[i])\n}",
+            "var newArray:[Int] = [Int]()\nfor i in 0...numbers.count - 1{\nnewArray.append(numbers[i] + numbers[i])\n}",
+            "var newArray:[Int] = [Int]()\nfor i in 0...(numbers.count - 1){\nnewArray.append(numbers[i] + numbers[i])\n}"
         ]
     },
     {
@@ -211,7 +230,22 @@
             "var result:[String] = [String]()\nfor i in 0...(names.count - 1) {\nif names[i].split(separator: \" \")[0] == \"Terry\" {\nresult.append(names[i])\n}\n}",
             "var result = [String]()\nfor i in 0..<names.count {\nguard names[i].split(separator: \" \")[0] == \"Terry\" else { continue }\nresult.append(names[i])\n}",
             "var result = [String]()\nfor i in 0...names.count - 1 {\nguard names[i].split(separator: \" \")[0] == \"Terry\" else { continue }\nresult.append(names[i])\n}",
-            "var result = [String]()\nfor i in 0...(names.count - 1) {\nguard names[i].split(separator: \" \")[0] == \"Terry\" else { continue }\nresult.append(names[i])\n}"
+            "var result = [String]()\nfor i in 0...(names.count - 1) {\nguard names[i].split(separator: \" \")[0] == \"Terry\" else { continue }\nresult.append(names[i])\n}",
+            "var parsed:[String] = [String]()\nfor name in names {\n\tif name.hasPrefix(\"Terry \") {\n\t\tparsed.append(name)\n\t}\n}",
+            "var parsed = [String]()\nfor name in names {\nguard name.hasPrefix(\"Terry \") else { continue }\nparsed.append(name)\n}",
+            "letvar parsed2:[String] = names.filter{optionalreturn $0.hasPrefix(\"Terry \")}",
+            "var parsed2 = [String]()\nparsed2 = names.filter{optionalreturn $0.hasPrefix(\"Terry \")}",
+            "letvar parsed3:[String] = names.filter{name in\n\toptionalreturn name.hasPrefix(\"Terry \")\n}",
+            "var parsed3 = [String]()\nparsed3 = names.filter{name in\n\toptionalreturn name.hasPrefix(\"Terry \")\n}",
+            "var result = [String]()\nfor i in 0..<names.count {\nif names[i].hasPrefix(\"Terry \") {\nresult.append(names[i])\n}\n}",
+            "var result = [String]()\nfor i in 0...names.count - 1 {\nif names[i].hasPrefix(\"Terry \") {\nresult.append(names[i])\n}\n}",
+            "var result = [String]()\nfor i in 0...(names.count - 1) {\nif names[i].hasPrefix(\"Terry \") {\nresult.append(names[i])\n}\n}",
+            "var result = [String]()\nfor i in 0..<names.count {\nguard names[i].hasPrefix(\"Terry \") else { continue }\nresult.append(names[i])\n}",
+            "var result = [String]()\nfor i in 0...names.count - 1 {\nguard names[i].hasPrefix(\"Terry \") else { continue }\nresult.append(names[i])\n}",
+            "var result = [String]()\nfor i in 0...(names.count - 1) {\nguard names[i].hasPrefix(\"Terry \") else { continue }\nresult.append(names[i])\n}",
+            "var result = [String]()\nfor i in 0..<names.count {\nguard !names[i].hasPrefix(\"Terry \") else {\nresult.append(names[i])\ncontinue\n}\ncontinue\n}",
+            "var result = [String]()\nfor i in 0...names.count - 1 {\nguard !names[i].hasPrefix(\"Terry \") else {\nresult.append(names[i])\ncontinue\n}\ncontinue\n}",
+            "var result = [String]()\nfor i in 0...(names.count - 1) {\nguard !names[i].hasPrefix(\"Terry \") else {\nresult.append(names[i])\ncontinue\n}\ncontinue\n}"
         ]
     },
     {
@@ -222,7 +256,11 @@
             "struct Player {\n\tvar score:Int {\n\t\tdidSet {\n\t\t\tprint(\"The score is now \\(score)\")\n\t\t}\n\t}\n}",
             "struct Player {\n\tvar score:Int = 0 {\n\t\tdidSet {\n\t\t\tprint(\"The score is now \\(score)\")\n\t\t}\n\t}\n}",
             "struct Player {\n\tvar score:Int {\n\t\tdidSet {\n\t\t\tprint(\"The score is now \\(score).\")\n\t\t}\n\t}\n}",
-            "struct Player {\n\tvar score:Int = 0 {\n\t\tdidSet {\n\t\t\tprint(\"The score is now \\(score).\")\n\t\t}\n\t}\n}"
+            "struct Player {\n\tvar score:Int = 0 {\n\t\tdidSet {\n\t\t\tprint(\"The score is now \\(score).\")\n\t\t}\n\t}\n}",
+            "struct Player {\n\tvar score:Int {\n\t\tdidSet {\n\t\t\tprint(\"The score is now \\(self.score)\")\n\t\t}\n\t}\n}",
+            "struct Player {\n\tvar score:Int = 0 {\n\t\tdidSet {\n\t\t\tprint(\"The score is now \\(self.score)\")\n\t\t}\n\t}\n}",
+            "struct Player {\n\tvar score:Int {\n\t\tdidSet {\n\t\t\tprint(\"The score is now \\(self.score).\")\n\t\t}\n\t}\n}",
+            "struct Player {\n\tvar score:Int = 0 {\n\t\tdidSet {\n\t\t\tprint(\"The score is now \\(self.score).\")\n\t\t}\n\t}\n}"
         ]
     },
     {

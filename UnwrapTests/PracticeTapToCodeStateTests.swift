@@ -3,6 +3,7 @@
 //  UnwrapTests
 //
 
+import Foundation
 import Testing
 @testable import Unwrap
 
@@ -68,7 +69,7 @@ struct TapToCodeStateTests {
         #expect(state == snapshot)
     }
 
-    @Test("Only a complete canonical order is accepted")
+    @Test("Only a complete answer in the right order is accepted")
     func exactOrderAndLocking() {
         let tokens = makeTokens()
         var incomplete = makeState(
@@ -139,6 +140,114 @@ struct TapToCodeStateTests {
         #expect(state.submit() == .correct)
     }
 
+    @Test("A listed alternative order is as correct as the canonical one, and nothing else is")
+    func alternativeSolutions() {
+        let tokens = makeTokens()
+        let alternative = [tokens[1], tokens[0], tokens[2]]
+        let alternativeSolutions = [alternative.map(\.text)]
+
+        var swapped = makeState(
+            correctTokens: tokens,
+            alternativeSolutions: alternativeSolutions,
+            usedTokens: alternative,
+            availableTokens: []
+        )
+        #expect(swapped.submit() == .correct)
+
+        var canonical = makeState(
+            correctTokens: tokens,
+            alternativeSolutions: alternativeSolutions,
+            usedTokens: tokens,
+            availableTokens: []
+        )
+        #expect(canonical.submit() == .correct)
+
+        var unlisted = makeState(
+            correctTokens: tokens,
+            alternativeSolutions: alternativeSolutions,
+            usedTokens: [tokens[2], tokens[1], tokens[0]],
+            availableTokens: []
+        )
+        #expect(unlisted.submit() == .incorrect)
+
+        // An alternative is a whole answer, so part of one can't be submitted.
+        var incomplete = makeState(
+            correctTokens: tokens,
+            alternativeSolutions: [[tokens[1].text, tokens[0].text]],
+            usedTokens: [tokens[1], tokens[0]],
+            availableTokens: [tokens[2]]
+        )
+        #expect(incomplete.submit() == nil)
+    }
+
+    @Test(
+        "An alternative order that drops, repeats, or invents code is reported as invalid content",
+        arguments: [[0, 1], [0, 1, 1], [0, 1, 3], [-1, 0, 1], [0, 1, 2, 2]]
+    )
+    func invalidAlternativeOrder(order: [Int]) {
+        let bank = #"[{"question": "Build it.", "existingCode": "", "components": ["a", "b", "c"], "alternativeOrders": [\#(order)]}]"#
+        let factory = PracticeQuestionFactory(user: User(), random: SeededRandomSource(seed: 1)) { _ in
+            Data(bank.utf8)
+        }
+
+        #expect(throws: PracticeContentError.invalidContent("TapToCode.json")) {
+            try factory.makeQuestion(for: .tapToCode)
+        }
+    }
+
+    @Test("Joining two strings is correct whichever string comes first", arguments: 0..<10)
+    func joinedInEitherOrder(seed: Int) throws {
+        let question = try shippedQuestion(containing: "joins these two strings together", seed: seed)
+        let tokens = question.correctTokens
+        try #require(tokens.count == 6)
+
+        // let joined = first + second
+        var canonical = question
+        for token in tokens {
+            canonical.tap(tokenID: token.id)
+        }
+        #expect(canonical.submit() == .correct)
+
+        // let joined = second + first
+        var swapped = question
+        for index in [0, 1, 2, 5, 4, 3] {
+            swapped.tap(tokenID: tokens[index].id)
+        }
+        #expect(swapped.submit() == .correct, "\(swapped.usedTokens.map(\.text).joined(separator: " "))")
+
+        // joined let = first + second
+        var scrambled = question
+        for index in [1, 0, 2, 3, 4, 5] {
+            scrambled.tap(tokenID: tokens[index].id)
+        }
+        #expect(scrambled.submit() == .incorrect)
+    }
+
+    @Test("The main button submits an answer, then continues once it has been marked")
+    func primaryActionTitle() {
+        let tokens = makeTokens()
+        var state = makeState(correctTokens: tokens, usedTokens: tokens, availableTokens: [])
+        #expect(state.primaryActionTitle == "Submit")
+
+        state.submit()
+        #expect(state.primaryActionTitle == "Continue")
+    }
+
+    /// Builds one shipped question, chosen by a phrase from its prompt, the way Practice builds it.
+    private func shippedQuestion(containing phrase: String, seed: Int) throws -> TapToCodeQuestionState {
+        let factory = PracticeQuestionFactory(user: User(), random: SeededRandomSource(seed: UInt64(seed))) { name in
+            let bank = try JSONSerialization.jsonObject(with: Bundle.main.data(named: name)) as? [[String: Any]] ?? []
+            let matches = bank.filter { ($0["question"] as? String)?.contains(phrase) == true }
+            return try JSONSerialization.data(withJSONObject: matches)
+        }
+
+        guard case .tapToCode(let state) = try factory.makeQuestion(for: .tapToCode) else {
+            throw PracticeContentError.invalidContent("TapToCode.json")
+        }
+
+        return state
+    }
+
     private func makeState() -> TapToCodeQuestionState {
         TapToCodeQuestionState(
             prompt: "Build the code.",
@@ -159,6 +268,7 @@ struct TapToCodeStateTests {
 
     private func makeState(
         correctTokens: [TapToCodeToken],
+        alternativeSolutions: [[String]] = [],
         usedTokens: [TapToCodeToken],
         availableTokens: [TapToCodeToken]
     ) -> TapToCodeQuestionState {
@@ -166,6 +276,7 @@ struct TapToCodeStateTests {
             prompt: "Build the code.",
             existingCode: "",
             correctTokens: correctTokens,
+            alternativeSolutions: alternativeSolutions,
             usedTokens: usedTokens,
             availableTokens: availableTokens
         )

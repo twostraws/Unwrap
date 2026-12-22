@@ -95,6 +95,26 @@ struct FreeCodingQuestionStateTests {
         #expect(state.editor.attributedText == SwiftCodeHighlighter().attributedString(for: source, colorScheme: .dark))
     }
 
+    @Test("The main button submits an answer, then continues once it has been marked")
+    func primaryActionTitle() {
+        var practice = FreeCodingQuestionState(content: content)
+        #expect(practice.primaryActionTitle == "Submit")
+
+        // Practice lets the learner try again, so there is still an answer to submit.
+        practice.updateEditor(editor(containing: "print(lang)"))
+        practice.check()
+        #expect(practice.primaryActionTitle == "Submit")
+
+        practice.updateEditor(editor(containing: "print(language)"))
+        practice.check()
+        #expect(practice.primaryActionTitle == "Continue")
+
+        var challenge = FreeCodingQuestionState(content: content)
+        challenge.updateEditor(editor(containing: "print(lang)"))
+        challenge.check(allowsRetry: false)
+        #expect(challenge.primaryActionTitle == "Continue")
+    }
+
     /// An editor holding the starting code followed by the learner's attempt.
     private func editor(containing attempt: String) -> FreeCodingEditorState {
         FreeCodingEditorState(source: "\(content.startingCode)\n\(attempt)", colorScheme: .light)

@@ -7,37 +7,42 @@ import SwiftUI
 
 struct LearnView: View {
     @Environment(User.self) private var user
-    @State private var selection: LearnRoute?
-    @State private var selectedLesson: Lesson?
+    @State private var navigation = LearnNavigation()
 
     var body: some View {
         NavigationSplitView {
             LearnCatalogView(
                 chapters: Unwrap.chapters,
                 user: user,
-                selection: routedSelection
+                selection: selection
             )
         } detail: {
-            LearnDestinationView(
-                user: user,
-                selection: routedSelection,
-                lesson: selectedLesson
-            )
+            // Links in a lesson push a web page, so going back returns to the lesson.
+            NavigationStack(path: $navigation.detailPath) {
+                LearnDestinationView(
+                    user: user,
+                    selection: selection,
+                    lesson: navigation.lesson,
+                    openBrowser: openWebPage
+                )
+                .navigationDestination(for: LearnDetailRoute.self) { route in
+                    switch route {
+                    case .web(let url):
+                        BrowserView(url: url)
+                    }
+                }
+            }
         }
     }
 
-    private var routedSelection: Binding<LearnRoute?> {
+    private var selection: Binding<LearnRoute?> {
         Binding(
-            get: { selection },
-            set: { route in
-                if let route, case .study(let title) = route {
-                    selectedLesson = try? Lesson(title: title)
-                } else {
-                    selectedLesson = nil
-                }
-
-                selection = route
-            }
+            get: { navigation.selection },
+            set: { navigation.select($0) }
         )
+    }
+
+    private func openWebPage(_ url: URL) {
+        navigation.openWebPage(url)
     }
 }

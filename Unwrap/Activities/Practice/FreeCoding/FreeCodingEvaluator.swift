@@ -15,10 +15,19 @@ struct FreeCodingEvaluator {
         var code = removingComments(from: answer.normalizingSmartQuotes())
             .trimmingCharacters(in: .whitespacesAndNewlines)
 
+        // Matching is relaxed about spaces and treats a semicolon as a line break, so anything
+        // Swift is strict about has to be checked first.
+        guard hasValidSpacing(code) else {
+            return Evaluation(isCorrect: false, matches: [])
+        }
+
         if startingCode.isEmpty == false, code.hasPrefix(startingCode) {
             code.removeFirst(startingCode.count)
             code = code.trimmingCharacters(in: .whitespacesAndNewlines)
         }
+
+        code = removingRedundantSyntax(from: code)
+        let acceptedAnswers = acceptedAnswers.map(removingRedundantSyntax)
 
         // Try the full solution first. Some exercises require printing the result.
         let result = match(code, against: acceptedAnswers)
@@ -89,12 +98,13 @@ struct FreeCodingEvaluator {
         return solution.endIndex == code.endIndex ? nil : String(solution)
     }
 
-    /// Compare the literal text before normalization discards meaningful spaces
-    /// and case. Interpolated expressions are checked by the normal code matcher.
+    /// Compare the literal text before normalization discards meaningful spaces. A space means something
+    /// in a regular expression too: [ a] matches one and [a] doesn't.
+    /// Interpolated expressions are checked by the normal code matcher.
     private func literalsMatch(in answer: String, template: String) -> Bool {
         func segments(in code: String) -> [Substring] {
             SwiftSyntaxGrammar().tokens(in: code).compactMap { token in
-                token.kind == .string ? code[token.range] : nil
+                token.kind == .string || token.kind == .regex ? code[token.range] : nil
             }
         }
 
@@ -131,11 +141,22 @@ struct FreeCodingEvaluator {
         }
 
         var expression = input
-        let escapedCharacters = ["(", ")", "[", "]", "{", "}", "+", "-", "*", ">", "^", "$", ".", "?"]
+        let escapedCharacters = ["\\", "(", ")", "[", "]", "{", "}", "+", "-", "*", ">", "^", "$", ".", "?"]
 
         for character in escapedCharacters {
             expression = expression.replacing(character, with: "\\\(character)")
         }
+
+        // Spaces beside punctuation are a matter of style, but the space between two words has to be there:
+        // returntrue and elseif are not Swift. An anonymized name such as &1& is a word too.
+        expression = expression.replacingOccurrences(
+            of: #"(?<![A-Za-z0-9_]|[0-9][&@%§#]) | (?![A-Za-z0-9_]|[&@%§#][0-9])"#,
+            with: " *",
+            options: .regularExpression
+        )
+
+        // Accepted answers write optionalreturn where learners can either write return or leave it out.
+        expression = expression.replacing(#/optionalreturn \*?/#, with: #"(?:return\s+)?"#)
 
         // Type annotations are optional, including optional types such as String?.
         expression = expression.replacingOccurrences(
@@ -143,24 +164,34 @@ struct FreeCodingEvaluator {
             with: "$1 $2(?:$3)?",
             options: .regularExpression
         )
-        expression = expression.replacing("\\(", with: "\\s*\\(")
-        expression = expression.replacing("\\)", with: "\\)\\s*")
         expression = expression.replacing(",", with: "\\s*,\\s*")
         expression = expression.replacing(":", with: "\\s*:\\s*")
+        expression = expression.replacing("?\\s*:\\s*", with: "?:")
+
+        // Code can carry on over a line break after a closing bracket, as in a brace on a line of its own, but
+        // not with ( or [, which Swift reads as the start of a new statement rather than a call or a subscript,
+        // and not with the quote that ends a string.
+        let lineBreak = #"(?: *|\s*(?![(\["]))"#
+
+        // So the ( of a call stays on the line of the name or bracket before it, while one that groups a value
+        // can start a line. The ( of an interpolation is left attached to its backslash.
+        let callee = #"[\w&@%§#)\]?!>]"#
+        expression = expression.replacingOccurrences(of: #"(?<!\#(callee)|\\)\\\("#, with: #"\\s*\\("#, options: .regularExpression)
+        expression = expression.replacingOccurrences(of: #"(?<=\#(callee))\\\("#, with: #" *\\("#, options: .regularExpression)
+        expression = expression.replacing("\\)", with: "\\)\(lineBreak)")
         expression = expression.replacing("\\{", with: "\\s*\\{\\s*")
-        expression = expression.replacing("\\}", with: "\\s*\\}\\s*")
+        expression = expression.replacing("\\}", with: "\\s*\\}\(lineBreak)")
         expression = expression.replacing("letvar", with: "(?:let|var)")
+
+        // Swift reads a!=b as a! = b, so != only compares two values when it doesn't touch the one before it.
+        expression = expression.replacing("!=", with: #"(?<=[\s(\[\{,;:])!="#)
 
         for counter in 0...10 {
             expression = expression.replacing("\(counter)_STRING", with: "([^\"]+)")
             expression = expression.replacing("\(counter)_NUMBER", with: "([0-9][0-9_]*\\.?[0-9]?)")
         }
 
-        expression = expression.replacing("?\\s*:\\s*", with: "?:")
-
-        // Accepted answers write optionalreturn where learners can either write return or leave it out.
-        expression = expression.replacing("optionalreturn ", with: #"(?:return\s+)?"#)
-        expression = expression.replacing(" ", with: " *")
-        return try NSRegularExpression(pattern: "\\A(?:\(expression))\\z", options: .caseInsensitive)
+        // Swift is case-sensitive, so the match is too: neither string nor Print compiles.
+        return try NSRegularExpression(pattern: "\\A(?:\(expression))\\z")
     }
 }

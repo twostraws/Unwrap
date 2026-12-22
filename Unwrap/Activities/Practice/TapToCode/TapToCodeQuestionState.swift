@@ -11,6 +11,9 @@ struct TapToCodeQuestionState: Equatable {
     let existingCode: String
     let correctTokens: [TapToCodeToken]
 
+    /// Other orders of the same code that are just as correct, such as a + b written as b + a.
+    let alternativeSolutions: [[String]]
+
     private(set) var usedTokens = [TapToCodeToken]()
     private(set) var availableTokens: [TapToCodeToken]
     private(set) var outcome: PracticeAnswerResult?
@@ -23,14 +26,21 @@ struct TapToCodeQuestionState: Equatable {
         outcome != nil
     }
 
+    /// The main button submits an answer, then moves on once that answer has been marked.
+    var primaryActionTitle: String {
+        isLocked ? "Continue" : "Submit"
+    }
+
     init(
         prompt: String,
         existingCode: String,
         components: [String],
+        alternativeSolutions: [[String]] = [],
         random: any RandomProviding
     ) {
         self.prompt = prompt
         self.existingCode = existingCode
+        self.alternativeSolutions = alternativeSolutions
         correctTokens = components.enumerated().map {
             TapToCodeToken(
                 id: $0.offset,
@@ -44,12 +54,14 @@ struct TapToCodeQuestionState: Equatable {
         prompt: String,
         existingCode: String,
         correctTokens: [TapToCodeToken],
+        alternativeSolutions: [[String]] = [],
         usedTokens: [TapToCodeToken],
         availableTokens: [TapToCodeToken]
     ) {
         self.prompt = prompt
         self.existingCode = existingCode
         self.correctTokens = correctTokens
+        self.alternativeSolutions = alternativeSolutions
         self.usedTokens = usedTokens
         self.availableTokens = availableTokens
     }
@@ -107,9 +119,9 @@ struct TapToCodeQuestionState: Equatable {
     @discardableResult
     mutating func submit() -> PracticeAnswerResult? {
         guard isReadyToSubmit, outcome == nil else { return nil }
-        let result: PracticeAnswerResult = usedTokens.map(\.text) == correctTokens.map(\.text)
-            ? .correct
-            : .incorrect
+        let answer = usedTokens.map(\.text)
+        let isCorrect = answer == correctTokens.map(\.text) || alternativeSolutions.contains(answer)
+        let result: PracticeAnswerResult = isCorrect ? .correct : .incorrect
         outcome = result
         return result
     }

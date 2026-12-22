@@ -248,6 +248,12 @@ struct ContentIntegrityTests {
             #expect(question.question.isEmpty == false)
             #expect(question.components.isEmpty == false)
             #expect(question.components.allSatisfy { $0.isEmpty == false })
+
+            // An alternative is the same code in a different order.
+            let canonicalOrder = Array(question.components.indices)
+            let alternativeOrders = question.alternativeOrders ?? []
+            #expect(allUnique(alternativeOrders))
+            #expect(alternativeOrders.allSatisfy { $0.sorted() == canonicalOrder && $0 != canonicalOrder })
         }
     }
 

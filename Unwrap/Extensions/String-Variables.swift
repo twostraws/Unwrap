@@ -25,17 +25,24 @@ extension String {
             return replaced
         }
 
+        // Spaces just inside parentheses and square brackets are a matter of style: print( total ) is print(total).
+        // Brackets that are text in a string lose theirs as well, so strings are also compared as they were typed.
+        // Spaces are only looked at from the first one in a row, to keep a long row of them quick to check.
+        replaced = replaced.replacingOccurrences(of: #"(?<=[(\[])[ \t]+|(?<![ \t])[ \t]+(?=[)\]])"#, with: "", options: .regularExpression)
+
         // Homogenize guard statement to reduce the number of possible solutions
-        replaced = homogenizeGuardStatements()
+        replaced = replaced.homogenizeGuardStatements()
 
         // Homogenize trailing closures: array.map { … } is always preferred to array.map({ … })
-        replaced = replaced.replacingOccurrences(of: #"\(\{(.*?)\}\)"#, with: "{$1}", options: .regularExpression)
+        // The parentheses only hold the method's arguments when they follow its name on the same line.
+        replaced = replaced.replacingOccurrences(of: #"(\.[A-Za-z_][A-Za-z0-9_]*)[ \t]*\(\{(.*?)\}\)"#, with: "$1{$2}", options: .regularExpression)
 
         // Homogenize modulus to use %
         replaced = replaced.replacingOccurrences(of: #"\.isMultiple\(of: *(\d+)\)"#, with: " % $1 == 0", options: .regularExpression)
 
-        // Replace .first with [0] to reduce the number of possible solutions
-        replaced = replaced.replacing(".first", with: "[0]")
+        // Replace .first with [0] to reduce the number of possible solutions. A property can start a new line
+        // but a subscript can't, so the subscript goes straight after whatever the property was read from.
+        replaced = replaced.replacingOccurrences(of: #"\s*\.first"#, with: "[0]", options: .regularExpression)
 
         // Homogenize brace style.
         replaced = replaced.replacing("\n{\n", with: " {\n")
@@ -65,10 +72,23 @@ extension String {
         replaced = replaced.replacing("..<", with: " ..< ")
 
         // Some folks, particularly those coming from Python, use Range(1...100) or (1...100) rather than just 1...100. This is legal, so we homogenize it to a regular Swift range.
-        replaced = replaced.replacingOccurrences(of: #"Range\((\d+ \.\.\< \d+)\)"#, with: "$1", options: .regularExpression)
-        replaced = replaced.replacingOccurrences(of: #"Range\((\d+ \.\.\. \d+)\)"#, with: "$1", options: .regularExpression)
-        replaced = replaced.replacingOccurrences(of: #"\((\d+ \.\.\< \d+)\)"#, with: "$1", options: .regularExpression)
-        replaced = replaced.replacingOccurrences(of: #"\((\d+ \.\.\. \d+)\)"#, with: "$1", options: .regularExpression)
+        // Range() only takes a closed range, and it does the same job as parentheses.
+        let range = #"\d+ +\.\.[.<] +\d+"#
+        replaced = replaced.replacingOccurrences(of: #"\bRange\( *(\d+ +\.\.\. +\d+) *\)"#, with: "($1)", options: .regularExpression)
+
+        // The parentheses in for i in(1...100) group the range just as they do after a space.
+        replaced = replaced.replacingOccurrences(of: #"\bin\("#, with: "in (", options: .regularExpression)
+
+        // Parentheses that only group a range can go, one pair at a time when they are doubled. They have to
+        // stay when they belong to a call, as in Array(1...100), or when something is read from the range,
+        // as in (1...100).filter: 1...100.filter asks the number 100 for its filter method.
+        let groupedRange = #"(?<![A-Za-z0-9_)\]?!>])\( *(\#(range)) *\)(?!\s*[.\[])"#
+
+        while replaced.range(of: groupedRange, options: .regularExpression) != nil {
+            replaced = replaced.replacingOccurrences(of: groupedRange, with: " $1 ", options: .regularExpression)
+        }
+
+        replaced = replaced.replacingOccurrences(of: #"\( *(\#(range)) *\)"#, with: "($1)", options: .regularExpression)
 
         // Removing a block comment can leave several spaces between tokens.
         // Normalize these before looking for declarations and parameters.
@@ -80,14 +100,15 @@ extension String {
         // Anonymize loop variable names.
         replaced = replaced.anonymizingComponent("for ([A-Za-z_][A-Za-z0-9_]*) in", replacementWrapper: "@")
 
-        // Anonymize function parameters.
+        // Anonymize function parameters. A space after the opening parenthesis isn't part of the first one's name.
+        replaced = replaced.replacingOccurrences(of: #"(func +[A-Za-z_][A-Za-z0-9_]* *\() +"#, with: "$1", options: .regularExpression)
         replaced = replaced.anonymizingComponent("func +[A-Za-z_][A-Za-z0-9_]* *\\((?:([A-Za-z_]*[A-Za-z0-9_]* *[A-Za-z_][A-Za-z0-9_]*) *: *[A-Za-z_][A-Za-z0-9_]*,? *)*", replacementWrapper: "%")
 
         // Anonymize a closure parameter if one was provided. (This only handles single parameters, but that's enough here.)
         replaced = replaced.anonymizingComponent("\\{\n+([A-Za-z_][A-Za-z0-9_]*) in\\b", replacementWrapper: "§")
 
         // Anonymize function names.
-        replaced = replaced.anonymizingComponent("func +([A-Za-z_][A-Za-z0-9_]*)", replacementWrapper: "#")
+        replaced = replaced.anonymizingComponent("func +([A-Za-z_][A-Za-z0-9_]*)", replacementWrapper: "#", isFunctionName: true)
 
         // Remove any completely blank lines.
         replaced = replaced.lines.filter { !$0.isEmpty }.joined(separator: "\n")
@@ -198,8 +219,10 @@ extension String {
     }
 
     /// Replaces one instances of a search with a replacement wrapper. For example, it might be asked to replace all variable names using a replacement wrapper &, so it will replace "foo", "bar", and "baz" with &1&, &2&, and &3&.
-    fileprivate func anonymizingComponent(_ regexString: String, replacementWrapper: String) -> String {
+    /// The name in a function's declaration is only replaced when isFunctionName is true, so func square(square: Int) keeps its name apart from its parameter's.
+    fileprivate func anonymizingComponent(_ regexString: String, replacementWrapper: String, isFunctionName: Bool = false) -> String {
         let regex = NSRegularExpression(regexString)
+        let declaredFunction = isFunctionName ? "" : "(?<!func )"
 
         // This is a unique counter between the replacement wrappers, so that each anonymized replacement is unique: &1&, &2&, etc.
         var componentNumber = 1
@@ -208,6 +231,7 @@ extension String {
         // Loop over one variable at a time until we're done.
         while let match = regex.firstMatch(in: replaced, options: [], range: NSRange(location: 0, length: replaced.utf16.count)) {
             let range = match.range(at: 1)
+            let original = replaced
 
             if let swiftRange = Range(range, in: replaced) {
                 var componentName = String(replaced[swiftRange])
@@ -224,12 +248,18 @@ extension String {
                 // Leave shared delimiters in place so both references in n*n match.
                 // A member following a dot belongs to the receiver, not this declaration.
                 replaced = replaced.replacingOccurrences(
-                    of: "(?<![A-Za-z0-9_.])\(componentName)(?![A-Za-z0-9_])",
+                    of: "(?<![A-Za-z0-9_.])\(declaredFunction)\(componentName)(?![A-Za-z0-9_])",
                     with: "\(replacementWrapper)\(componentNumber)\(replacementWrapper)",
                     options: .regularExpression
                 )
                 componentNumber += 1
             } else {
+                break
+            }
+
+            // A name that couldn't be replaced would be found again forever. That takes code that isn't
+            // Swift, such as a parameter with func in front of it.
+            if replaced == original {
                 break
             }
         }

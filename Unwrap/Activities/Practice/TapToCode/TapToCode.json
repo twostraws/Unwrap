@@ -43,6 +43,9 @@
 			"NAME_0",
 			"+",
 			"NAME_1"
+		],
+		"alternativeOrders": [
+			[0, 1, 2, 5, 4, 3]
 		]
 	},
 	{

@@ -24,6 +24,11 @@ struct FreeCodingQuestionState: Equatable {
         phase == .locked
     }
 
+    /// The main button submits an answer, then moves on once that answer has been marked.
+    var primaryActionTitle: String {
+        isLocked ? "Continue" : "Submit"
+    }
+
     init(content: FreeCodingContent, colorScheme: ColorScheme = .light) {
         prompt = content.question
         hint = content.hint
